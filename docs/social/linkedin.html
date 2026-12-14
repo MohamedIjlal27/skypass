@@ -1,0 +1,135 @@
+<!doctype html><meta charset="utf-8" />
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    background: #0b1220;
+  }
+  body {
+    margin: 0;
+    width: 1200px;
+    height: 1350px;
+    font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+    color: #fff;
+    background: linear-gradient(150deg, #00566a 0%, #1e3a8a 60%, #0b1220 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  h1 {
+    font-size: 68px;
+    line-height: 1.05;
+    margin: 0;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+  .top {
+    padding: 72px 80px 0;
+  }
+  .kicker {
+    font-size: 26px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #7ee7dc;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+  .sub {
+    font-size: 32px;
+    line-height: 1.35;
+    color: rgba(255, 255, 255, 0.88);
+    margin: 26px 0 0;
+    max-width: 980px;
+  }
+  .phones {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 450px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 28px;
+    padding: 0 40px;
+  }
+  .phone {
+    width: 250px;
+    border-radius: 34px;
+    border: 8px solid #0b1220;
+    overflow: hidden;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+    background: #000;
+  }
+  .phone img {
+    display: block;
+    width: 100%;
+  }
+  .phone:nth-child(odd) {
+    margin-top: 40px;
+  }
+  .cap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 1050px;
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    padding: 0 40px;
+    font-size: 20px;
+    color: rgba(255, 255, 255, 0.8);
+    text-align: center;
+  }
+  .cap span {
+    width: 250px;
+  }
+  .foot {
+    position: absolute;
+    left: 80px;
+    right: 80px;
+    bottom: 70px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .tag {
+    padding: 10px 20px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 1010px;
+    height: 130px;
+    background: linear-gradient(transparent, #0b1220 70%);
+  }
+</style>
+<div class="top">
+  <div class="kicker">Case study · Ionic + Angular + NestJS</div>
+  <h1>SkyPass: an airline app that works when the signal doesn’t</h1>
+  <p class="sub">
+    Offline boarding pass, live flight status, an assistant for disruptions, and full English/Arabic
+    RTL.
+  </p>
+</div>
+<div class="phones">
+  <div class="phone"><img src="../screenshots/03-trips.png" /></div>
+  <div class="phone"><img src="../screenshots/08-boarding-pass.png" /></div>
+  <div class="phone"><img src="../screenshots/dark/11-assistant-options.png" /></div>
+  <div class="phone"><img src="../screenshots/16-trips-arabic.png" /></div>
+</div>
+
+<div class="cap">
+  <span>Trips</span><span>Offline boarding pass</span><span>Disruption assistant (dark)</span
+  ><span>Arabic, right-to-left</span>
+</div>
+<div class="foot">
+  <span class="tag">Ionic 8 · Angular 20</span
+  ><span class="tag">Capacitor + Swift/Kotlin plugins</span
+  ><span class="tag">NestJS · Redis · BullMQ</span><span class="tag">OIDC · MASVS</span
+  ><span class="tag">WCAG 2.2 AA</span>
+</div>

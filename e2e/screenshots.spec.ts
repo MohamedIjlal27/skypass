@@ -2,18 +2,27 @@ import { expect, type Page, test } from '@playwright/test';
 
 // Regenerates docs/screenshots in walkthrough order: `SCREENSHOTS=1 npx playwright test e2e/screenshots.spec.ts`.
 test.skip(!process.env['SCREENSHOTS'], 'only when refreshing README images');
-test.use({ viewport: { width: 390, height: 780 } });
+const dark = !!process.env['DARK'];
+const dir = dark ? 'docs/screenshots/dark' : 'docs/screenshots';
+test.use({ viewport: { width: 390, height: 780 }, colorScheme: dark ? 'dark' : 'light' });
 
 let n = 0;
 const shot = async (page: Page, name: string) => {
   await page.waitForTimeout(700); // let Ionic finish its page transition
-  await page.screenshot({ path: `docs/screenshots/${String(++n).padStart(2, '0')}-${name}.png` });
+  await page.screenshot({ path: `${dir}/${String(++n).padStart(2, '0')}-${name}.png` });
 };
 
 async function opsReport(page: Page, change: object) {
-  const token = await page.request.post('http://localhost:8080/realms/skypass/protocol/openid-connect/token', {
-    form: { grant_type: 'client_credentials', client_id: 'skypass-ops', client_secret: 'skypass-ops-dev-secret' },
-  });
+  const token = await page.request.post(
+    'http://localhost:8080/realms/skypass/protocol/openid-connect/token',
+    {
+      form: {
+        grant_type: 'client_credentials',
+        client_id: 'skypass-ops',
+        client_secret: 'skypass-ops-dev-secret',
+      },
+    },
+  );
   const { access_token } = await token.json();
   const res = await page.request.post('http://localhost:3000/api/ops/flights/AUR%20204/status', {
     headers: { Authorization: `Bearer ${access_token}` },
@@ -60,7 +69,10 @@ test('walkthrough screenshots', async ({ page, context }) => {
   await page.getByRole('link', { name: 'Get help with this flight' }).click();
   await expect(page.getByRole('button', { name: /Move me to/ }).first()).toBeVisible();
   await shot(page, 'assistant-options');
-  await page.getByRole('button', { name: /Move me to/ }).first().click();
+  await page
+    .getByRole('button', { name: /Move me to/ })
+    .first()
+    .click();
   await shot(page, 'rebook-confirm');
   await page.getByRole('button', { name: 'Move me', exact: true }).click();
   await shot(page, 'rebooked');
