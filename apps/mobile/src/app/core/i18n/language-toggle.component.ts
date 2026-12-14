@@ -9,6 +9,12 @@ import { I18n } from './i18n.service';
   standalone: true,
   imports: [IonButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // Hosts on a dark hero set --sp-toggle-color; elsewhere it falls back to the primary colour.
+  styles: `
+    ion-button {
+      --color: var(--sp-toggle-color, var(--sp-color-primary));
+    }
+  `,
   template: `<ion-button
     fill="clear"
     [attr.lang]="i18n.language() === 'en' ? 'ar' : 'en'"

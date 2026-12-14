@@ -39,8 +39,9 @@ import { QrCodeComponent } from './qr-code.component';
     .pass {
       max-width: 22rem;
       margin: 0 auto;
-      padding: 1.25rem;
-      border-radius: var(--sp-radius-md);
+      padding: 1.5rem;
+      border-radius: var(--sp-radius-lg);
+      box-shadow: var(--sp-shadow-card);
       background: #fff;
       color: #101828;
     }

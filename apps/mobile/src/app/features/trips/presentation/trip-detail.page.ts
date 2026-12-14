@@ -60,21 +60,27 @@ const CABIN_KEYS: Record<Booking['cabin'], MessageKey> = {
     dl {
       display: grid;
       grid-template-columns: auto 1fr;
-      gap: 0.5rem 1rem;
+      gap: 0.75rem 1rem;
       margin: 1rem 0;
+      padding: 1rem 1.25rem;
+      border-radius: var(--sp-radius-md);
+      background: var(--sp-color-surface);
+      box-shadow: var(--sp-shadow-card);
     }
     dt {
       color: var(--sp-color-text-muted);
     }
     dd {
       margin: 0;
-      font-weight: 600;
+      font-weight: 700;
+      text-align: end;
     }
     h2 {
       font-size: var(--sp-font-size-lg);
     }
     .notice {
       padding: 0.625rem 0.875rem;
+      margin-block: 0.75rem;
       border-radius: var(--sp-radius-sm);
       background: var(--sp-color-warning-bg);
       color: var(--sp-color-warning-fg);
@@ -117,7 +123,10 @@ const CABIN_KEYS: Record<Booking['cabin'], MessageKey> = {
           <dt>{{ i18n.t('detail.boarding') }}</dt>
           <dd>{{ i18n.formatTime(b.boardingPass.boardingAt) }}</dd>
           <dt>{{ i18n.t('detail.terminalGate') }}</dt>
-          <dd>{{ b.flight.terminal ?? '—' }} / {{ b.flight.gate ?? i18n.t('detail.tba') }}</dd>
+          <dd>
+            <bdi>{{ b.flight.terminal ?? '—' }}</bdi> /
+            <bdi>{{ b.flight.gate ?? i18n.t('detail.tba') }}</bdi>
+          </dd>
         </dl>
 
         <ion-button expand="block" [routerLink]="['/trips', b.id, 'boarding-pass']">{{

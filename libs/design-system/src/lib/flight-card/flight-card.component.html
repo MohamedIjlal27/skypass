@@ -1,5 +1,5 @@
 <article class="card" [attr.aria-label]="label()">
-  <header class="meta">
+  <header class="band">
     <span class="number">{{ flightNumber() }}</span>
     <ng-content select="sp-badge" />
   </header>
@@ -8,8 +8,14 @@
       <span class="code">{{ origin().code }}</span>
       <span class="city">{{ origin().city }}</span>
     </div>
-    <span class="arrow" aria-hidden="true">→</span>
-    <div class="stop">
+    <span class="arrow" aria-hidden="true">
+      <span class="line"></span>
+      <svg class="plane" viewBox="0 0 24 24" width="20" height="20">
+        <path d="M21 3 3 10.5l6.5 2.5L12 20z" fill="currentColor" />
+      </svg>
+      <span class="line"></span>
+    </span>
+    <div class="stop end">
       <span class="code">{{ destination().code }}</span>
       <span class="city">{{ destination().city }}</span>
     </div>

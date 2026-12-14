@@ -7,7 +7,45 @@
   --ion-color-primary-contrast: var(--sp-color-on-primary);
   --ion-item-background: var(--sp-color-surface);
   --ion-border-color: var(--sp-color-border);
-  --ion-toolbar-background: var(--sp-color-surface);
+  --ion-toolbar-background: transparent;
+  --ion-toolbar-border-color: transparent;
+  --ion-font-family: var(--sp-font-family);
+}
+
+ion-toolbar {
+  --border-width: 0;
+  --background: transparent;
+  --min-height: 3.5rem;
+}
+
+ion-title {
+  font-size: var(--sp-font-size-lg);
+  font-weight: 800;
+}
+
+// Pill buttons, generous touch height, no all-caps shouting.
+ion-button {
+  --border-radius: 999px;
+  --box-shadow: none;
+  min-height: 3rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+ion-button[fill='outline'] {
+  --border-width: 2px;
+}
+
+ion-list {
+  --ion-item-background: var(--sp-color-surface);
+  border-radius: var(--sp-radius-md);
+  overflow: hidden;
+  box-shadow: var(--sp-shadow-card);
+}
+
+ion-content {
+  --background: var(--sp-color-bg);
 }
 
 :focus-visible {

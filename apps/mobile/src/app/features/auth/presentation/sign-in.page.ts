@@ -15,30 +15,63 @@ import { noticeKey } from './auth-notice';
     main {
       display: flex;
       flex-direction: column;
+      justify-content: flex-end;
       gap: var(--sp-space-4);
-      justify-content: center;
       min-block-size: 100%;
-      padding-inline: var(--sp-space-6);
+      padding: var(--sp-space-6);
+      background: var(--sp-gradient-brand);
+      color: var(--sp-on-brand);
+    }
+    .toggle {
+      align-self: flex-end;
+      margin-block-end: auto;
+      --sp-toggle-color: var(--sp-on-brand);
+    }
+    .mark {
+      inline-size: 4.5rem;
+      block-size: 4.5rem;
+      padding: 1rem;
+      border-radius: 1.5rem;
+      background: rgb(255 255 255 / 16%);
+    }
+    :host-context([dir='rtl']) .mark {
+      transform: scaleX(-1);
     }
     h1 {
       margin: 0;
-      font-size: var(--sp-font-size-xl);
+      font-size: 2.5rem;
+      font-weight: 800;
+      line-height: 1.1;
     }
     p {
       margin: 0;
-      color: var(--sp-color-text-muted);
+      font-size: var(--sp-font-size-lg);
+      color: rgb(255 255 255 / 88%);
     }
     .notice {
       padding: var(--sp-space-3);
       border-radius: var(--sp-radius-sm);
       background: var(--sp-color-warning-bg);
       color: var(--sp-color-warning-fg);
+      font-size: var(--sp-font-size-md);
+    }
+    ion-button {
+      --background: #fff;
+      --color: #00566a;
+    }
+    ion-button[fill='outline'] {
+      --background: transparent;
+      --color: #fff;
+      --border-color: #fff;
     }
   `,
   template: `
     <ion-content>
       <main>
-        <sp-language-toggle />
+        <sp-language-toggle class="toggle" />
+        <svg class="mark" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 3 3 10.5l6.5 2.5L12 20z" fill="#fff" />
+        </svg>
         <h1>{{ i18n.t('app.name') }}</h1>
         <p>{{ i18n.t('signIn.tagline') }}</p>
         @if (notice(); as text) {
