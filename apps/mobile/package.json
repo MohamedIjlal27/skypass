@@ -5,7 +5,7 @@
   "description": "Capacitor shell; the Angular sources are built by Nx. This file lets the Capacitor CLI discover native plugins.",
   "dependencies": {
     "@capacitor-community/screen-brightness": "^6.0.0",
-    "@capacitor-community/sqlite": "^6.0.2",
+    "@capacitor-community/sqlite": "^8.1.1",
     "@capacitor/android": "^6.2.4",
     "@capacitor/app": "^6.0.0",
     "@capacitor/browser": "^6.0.0",
