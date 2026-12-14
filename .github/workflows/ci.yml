@@ -41,6 +41,8 @@ jobs:
           npx nx run data-access:generate-client --skip-nx-cache
           git diff --exit-code libs/data-access/src/lib/generated
       - run: npx nx affected -t lint test build build-storybook --parallel=3
+      # Downstream jobs (e2e, DAST, KPIs) need the artifacts even when a change affected neither app.
+      - run: npx nx run-many -t build -p api mobile
       - uses: actions/upload-artifact@v4
         with:
           name: dist
@@ -66,7 +68,7 @@ jobs:
       - run: npm ci
       - uses: gradle/actions/setup-gradle@v4
       # Generates the git-ignored capacitor-cordova-android-plugins project Gradle expects.
-      - run: npx cap update android
+      - run: mkdir -p android/app/src/main/assets && npx cap update android
         working-directory: apps/mobile
       - run: ./gradlew :skypass-secure-auth:testDebugUnitTest
         working-directory: apps/mobile/android
