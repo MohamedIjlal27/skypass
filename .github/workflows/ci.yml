@@ -43,7 +43,7 @@ jobs:
       - run: npx nx affected -t lint test build build-storybook --parallel=3
       # Downstream jobs (e2e, DAST, KPIs) need the artifacts even when a change affected neither app.
       - run: npx nx run-many -t build -p api mobile
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist
           path: |
@@ -123,7 +123,7 @@ jobs:
             --failOnCVSS 7
             --nvdApiKey ${{ secrets.NVD_API_KEY }}
             --disableAssembly
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ always() && env.NVD_API_KEY != '' }}
         with:
           name: dependency-check-report
@@ -191,7 +191,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node --test tools/ai-review/review.spec.mjs
       - run: npx playwright test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
@@ -215,7 +215,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node tools/kpis/collect.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: kpis
