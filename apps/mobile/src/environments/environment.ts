@@ -8,5 +8,5 @@ export const environment: AuthConfig = {
   apiBaseUrl: 'http://localhost:3000/api',
   nativeRedirectUri: 'dev.skypass.app:/callback',
   nativeSignedOutUri: 'dev.skypass.app:/signed-out',
-  scope: 'openid offline_access trips:read',
+  scope: 'openid offline_access trips:read trips:write',
 };

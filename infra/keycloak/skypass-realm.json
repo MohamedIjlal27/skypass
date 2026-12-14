@@ -21,6 +21,15 @@
       }
     },
     {
+      "name": "trips:write",
+      "protocol": "openid-connect",
+      "description": "Change the traveller's own preferences",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "true"
+      }
+    },
+    {
       "name": "skypass-api-audience",
       "protocol": "openid-connect",
       "attributes": {
@@ -61,7 +70,7 @@
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "dev.skypass.app:/signed-out##http://localhost:4200/sign-in##http://localhost:4311/sign-in"
       },
-      "defaultClientScopes": ["skypass-api-audience", "trips:read"],
+      "defaultClientScopes": ["skypass-api-audience", "trips:read", "trips:write"],
       "optionalClientScopes": ["offline_access"],
       "protocolMappers": [
         {

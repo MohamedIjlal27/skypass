@@ -7,11 +7,11 @@ const meta: Meta<FlightCardComponent> = {
   component: FlightCardComponent,
   decorators: [moduleMetadata({ imports: [BadgeComponent] })],
   args: {
-    flightNumber: 'AA 204',
+    flightNumber: 'AUR 204',
     origin: { code: 'SHJ', city: 'Sharjah' },
     destination: { code: 'MCT', city: 'Muscat' },
     departure: 'Today, 14:05',
-    label: 'Flight AA 204, Sharjah to Muscat',
+    label: 'Flight AUR 204, Sharjah to Muscat',
   },
   render: (args) => ({
     props: args,
@@ -29,11 +29,11 @@ type Story = StoryObj<FlightCardComponent>;
 export const Default: Story = {};
 export const Arabic: Story = {
   args: {
-    flightNumber: 'AA 204',
+    flightNumber: 'AUR 204',
     origin: { code: 'SHJ', city: 'الشارقة' },
     destination: { code: 'MCT', city: 'مسقط' },
     departure: 'اليوم، 14:05',
-    label: 'الرحلة AA 204 من الشارقة إلى مسقط',
+    label: 'الرحلة AUR 204 من الشارقة إلى مسقط',
   },
   globals: { direction: 'rtl' },
 };

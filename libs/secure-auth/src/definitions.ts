@@ -44,4 +44,10 @@ export interface SecureAuthPlugin {
   hasSecret(): Promise<{ exists: boolean }>;
   deleteSecret(): Promise<void>;
   checkIntegrity(): Promise<IntegrityReport>;
+  /**
+   * A random 256-bit key (base64) for encrypting local databases. Created on first use and stable
+   * afterwards. Held by the OS (Keychain after-first-unlock / Keystore-wrapped) but not biometric-gated,
+   * so the offline cache can open at cold start; it never leaves the device.
+   */
+  getDatabaseKey(): Promise<{ key: string }>;
 }

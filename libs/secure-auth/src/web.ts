@@ -23,6 +23,10 @@ export class SecureAuthWeb extends WebPlugin implements SecureAuthPlugin {
     // Nothing is ever stored on web.
   }
 
+  async getDatabaseKey(): Promise<{ key: string }> {
+    throw this.unavailable('An encrypted database needs the native app.');
+  }
+
   async checkIntegrity(): Promise<IntegrityReport> {
     return { checked: false, compromised: false, signals: [] };
   }

@@ -7,7 +7,7 @@ describe('FlightCardComponent', () => {
 
   beforeEach(() => {
     fixture = TestBed.createComponent(FlightCardComponent);
-    fixture.componentRef.setInput('flightNumber', 'AA 204');
+    fixture.componentRef.setInput('flightNumber', 'AUR 204');
     fixture.componentRef.setInput('origin', { code: 'SHJ', city: 'Sharjah' });
     fixture.componentRef.setInput('destination', { code: 'MCT', city: 'Muscat' });
     fixture.componentRef.setInput('departure', 'Today, 14:05');
@@ -27,10 +27,10 @@ describe('FlightCardComponent', () => {
   });
 
   it('uses the supplied label as the accessible name', () => {
-    fixture.componentRef.setInput('label', 'Flight AA 204, Sharjah to Muscat');
+    fixture.componentRef.setInput('label', 'Flight AUR 204, Sharjah to Muscat');
     fixture.detectChanges();
     expect(host.querySelector('article')?.getAttribute('aria-label')).toBe(
-      'Flight AA 204, Sharjah to Muscat',
+      'Flight AUR 204, Sharjah to Muscat',
     );
   });
 });

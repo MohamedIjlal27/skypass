@@ -15,6 +15,7 @@ describe('SecureAuthWeb', () => {
   it('refuses to hold secrets', async () => {
     await expect(plugin.storeSecret()).rejects.toMatchObject({ code: 'UNAVAILABLE' });
     await expect(plugin.retrieveSecret()).rejects.toMatchObject({ code: 'UNAVAILABLE' });
+    await expect(plugin.getDatabaseKey()).rejects.toMatchObject({ code: 'UNAVAILABLE' });
   });
 
   it('does not claim to have inspected the host', async () => {

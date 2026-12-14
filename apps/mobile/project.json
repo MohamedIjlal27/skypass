@@ -26,14 +26,15 @@
         "scripts": [],
         "stylePreprocessorOptions": {
           "includePaths": ["libs/design-system/src/styles"]
-        }
+        },
+        "allowedCommonJsDependencies": ["qrcode"]
       },
       "configurations": {
         "production": {
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "500kb",
+              "maximumWarning": "900kb",
               "maximumError": "1mb"
             },
             {

@@ -36,13 +36,206 @@ paths:
           description: Missing, expired or otherwise invalid access token
         '403':
           description: Token is valid but lacks the required scope
+  /bookings:
+    get:
+      operationId: listBookings
+      summary: The traveller's bookings, soonest departure first
+      tags: [Bookings]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Bookings with their flight and boarding pass
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+        '401':
+          description: Missing or invalid access token
+        '403':
+          description: Token lacks the trips:read scope
+  /bookings/{bookingId}:
+    get:
+      operationId: getBooking
+      summary: One booking
+      tags: [Bookings]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BookingId'
+      responses:
+        '200':
+          description: The booking
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '401':
+          description: Missing or invalid access token
+        '404':
+          description: No such booking for this traveller
+  /bookings/{bookingId}/preferences:
+    patch:
+      operationId: updatePreferences
+      summary: Change meal or assistance preferences
+      description: >-
+        Optimistic concurrency: send the booking version you edited as If-Match. A stale version
+        answers 409 with the booking as it is now, so the client can merge and retry.
+      tags: [Bookings]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BookingId'
+        - name: If-Match
+          in: header
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreferencesPatch'
+      responses:
+        '200':
+          description: Updated booking with its new version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '400':
+          description: Invalid preferences
+        '401':
+          description: Missing or invalid access token
+        '404':
+          description: No such booking for this traveller
+        '409':
+          description: Booking changed since the version in If-Match
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionConflict'
+        '428':
+          description: If-Match header missing
 components:
+  parameters:
+    BookingId:
+      name: bookingId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    Airport:
+      type: object
+      required: [code, city]
+      properties:
+        code:
+          type: string
+          pattern: '^[A-Z]{3}$'
+        city:
+          type: string
+    Flight:
+      type: object
+      required: [number, origin, destination, departsAt, arrivesAt, status]
+      properties:
+        number:
+          type: string
+        origin:
+          $ref: '#/components/schemas/Airport'
+        destination:
+          $ref: '#/components/schemas/Airport'
+        departsAt:
+          type: string
+          format: date-time
+        arrivesAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [scheduled, boarding, departed, arrived, delayed, cancelled]
+        terminal:
+          type: string
+        gate:
+          type: string
+    Preferences:
+      type: object
+      required: [meal, wheelchairAssistance]
+      properties:
+        meal:
+          type: string
+          enum: [standard, vegetarian, vegan, halal]
+        wheelchairAssistance:
+          type: boolean
+    PreferencesPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        meal:
+          type: string
+          enum: [standard, vegetarian, vegan, halal]
+        wheelchairAssistance:
+          type: boolean
+    BoardingPass:
+      type: object
+      required: [barcode, sequence, boardingAt]
+      properties:
+        barcode:
+          type: string
+          description: IATA BCBP string rendered as the QR code
+        sequence:
+          type: string
+        boardingAt:
+          type: string
+          format: date-time
+    Booking:
+      type: object
+      required: [id, reference, version, passenger, flight, cabin, seat, preferences, boardingPass]
+      properties:
+        id:
+          type: string
+          format: uuid
+        reference:
+          type: string
+        version:
+          type: integer
+          minimum: 1
+        passenger:
+          type: object
+          required: [firstName, lastName]
+          properties:
+            firstName:
+              type: string
+            lastName:
+              type: string
+        flight:
+          $ref: '#/components/schemas/Flight'
+        cabin:
+          type: string
+          enum: [economy, premium, business]
+        seat:
+          type: string
+        preferences:
+          $ref: '#/components/schemas/Preferences'
+        boardingPass:
+          $ref: '#/components/schemas/BoardingPass'
+    VersionConflict:
+      type: object
+      required: [current]
+      properties:
+        current:
+          $ref: '#/components/schemas/Booking'
     Me:
       type: object
       required: [subject, scopes]
