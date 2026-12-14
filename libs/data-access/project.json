@@ -1,0 +1,25 @@
+{
+  "name": "data-access",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/data-access/src",
+  "projectType": "library",
+  "tags": ["scope:shared", "type:data-access"],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "libs/data-access/jest.config.ts"
+      }
+    },
+    "generate-client": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "openapi-typescript libs/data-access/openapi/skypass.yaml -o libs/data-access/src/lib/generated/schema.ts"
+      },
+      "inputs": ["{projectRoot}/openapi/skypass.yaml"],
+      "outputs": ["{projectRoot}/src/lib/generated"],
+      "cache": true
+    }
+  }
+}

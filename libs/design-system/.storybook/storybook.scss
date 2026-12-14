@@ -1,0 +1,7 @@
+@use '../src/styles/theme';
+
+body {
+  background: var(--sp-color-bg);
+  color: var(--sp-color-text);
+  font-family: var(--sp-font-family);
+}

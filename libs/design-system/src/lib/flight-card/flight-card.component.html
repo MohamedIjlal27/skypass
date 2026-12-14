@@ -1,0 +1,18 @@
+<article class="card" [attr.aria-label]="label()">
+  <header class="meta">
+    <span class="number">{{ flightNumber() }}</span>
+    <ng-content select="sp-badge" />
+  </header>
+  <div class="route">
+    <div class="stop">
+      <span class="code">{{ origin().code }}</span>
+      <span class="city">{{ origin().city }}</span>
+    </div>
+    <span class="arrow" aria-hidden="true">→</span>
+    <div class="stop">
+      <span class="code">{{ destination().code }}</span>
+      <span class="city">{{ destination().city }}</span>
+    </div>
+  </div>
+  <p class="departure">{{ departure() }}</p>
+</article>

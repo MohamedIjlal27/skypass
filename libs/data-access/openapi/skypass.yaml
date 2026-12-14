@@ -1,0 +1,29 @@
+openapi: 3.0.3
+info:
+  title: SkyPass API
+  version: 0.1.0
+  description: Contract for the Aurora Air companion API. Types and the client are generated from this file.
+servers:
+  - url: http://localhost:3000/api
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      tags: [Platform]
+      responses:
+        '200':
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+components:
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok]

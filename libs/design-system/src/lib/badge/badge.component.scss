@@ -1,0 +1,19 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-space-1);
+  padding-block: var(--sp-space-1);
+  padding-inline: var(--sp-space-3);
+  border-radius: 999px;
+  font-size: var(--sp-font-size-sm);
+  font-weight: 600;
+  color: var(--sp-color-neutral-fg);
+  background: var(--sp-color-neutral-bg);
+}
+
+@each $tone in success, warning, danger {
+  :host([data-tone='#{$tone}']) {
+    color: var(--sp-color-#{$tone}-fg);
+    background: var(--sp-color-#{$tone}-bg);
+  }
+}
