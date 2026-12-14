@@ -6,6 +6,7 @@ export abstract class BookingRepository {
   /** Compare-and-set: stores `next` only if the stored version is still `expectedVersion`. */
   abstract replace(owner: string, next: Booking, expectedVersion: number): Promise<boolean>;
   /** Flights are shared by all bookings on them; bookings always read the current one. */
+  abstract flights(): Promise<Flight[]>;
   abstract findFlight(number: string): Promise<Flight | undefined>;
   abstract saveFlight(flight: Flight): Promise<void>;
 }

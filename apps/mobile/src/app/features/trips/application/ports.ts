@@ -1,5 +1,11 @@
 import type { Signal } from '@angular/core';
-import type { Booking, FlightEvent, Preferences, PreferencesPatch } from '@skypass/domain';
+import type {
+  Booking,
+  FlightEvent,
+  Preferences,
+  PreferencesPatch,
+  RecoveryPlan,
+} from '@skypass/domain';
 
 /** A preference edit made on this device that the server has not acknowledged yet. */
 export interface PendingEdit {
@@ -36,8 +42,14 @@ export type PatchResult =
 /** The server could not be reached or is unwell; the work should be retried later. */
 export class Unreachable extends Error {}
 
+export interface RecoveryAdvice extends RecoveryPlan {
+  explanation: { text: string; source: 'rules' | 'ai' };
+}
+
 export abstract class TripsGateway {
   abstract fetchAll(): Promise<Booking[]>;
+  abstract recovery(id: string): Promise<RecoveryAdvice>;
+  abstract rebook(id: string, version: number, flightNumber: string): Promise<PatchResult>;
   abstract patchPreferences(
     id: string,
     version: number,

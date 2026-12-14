@@ -121,6 +121,76 @@ paths:
                 $ref: '#/components/schemas/VersionConflict'
         '428':
           description: If-Match header missing
+  /bookings/{bookingId}/recovery:
+    get:
+      operationId: getRecoveryPlan
+      summary: Options when the booked flight is delayed or cancelled
+      description: >-
+        Options come from fixed airline rules. The explanation is automated text, or AI-written text
+        when a model is configured, and is labelled by `source`; it never adds options.
+      tags: [Assistant]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BookingId'
+      responses:
+        '200':
+          description: The plan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecoveryPlan'
+        '401':
+          description: Missing or invalid access token
+        '404':
+          description: No such booking for this traveller
+  /bookings/{bookingId}/rebook:
+    post:
+      operationId: rebook
+      summary: Move the booking to one of the offered alternative flights
+      tags: [Assistant]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BookingId'
+        - name: If-Match
+          in: header
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [flightNumber]
+              additionalProperties: false
+              properties:
+                flightNumber:
+                  type: string
+      responses:
+        '200':
+          description: The rebooked booking, with a new boarding pass
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '401':
+          description: Missing or invalid access token
+        '404':
+          description: No such booking for this traveller
+        '409':
+          description: Booking changed since the version in If-Match
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionConflict'
+        '422':
+          description: That flight is not one of the offered options
+        '428':
+          description: If-Match header missing
   /flights/events:
     get:
       operationId: streamFlightEvents
@@ -184,6 +254,39 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    RecoveryOption:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [rebook, refund, meal-voucher, hotel]
+        flight:
+          $ref: '#/components/schemas/Flight'
+    RecoveryPlan:
+      type: object
+      required: [delayMinutes, facts, options, explanation]
+      properties:
+        delayMinutes:
+          type: integer
+          minimum: 0
+        facts:
+          type: array
+          items:
+            type: string
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecoveryOption'
+        explanation:
+          type: object
+          required: [text, source]
+          properties:
+            text:
+              type: string
+            source:
+              type: string
+              enum: [rules, ai]
     FlightChange:
       type: object
       additionalProperties: false
@@ -261,6 +364,9 @@ components:
           type: string
         gate:
           type: string
+        scheduledDepartsAt:
+          type: string
+          format: date-time
         revision:
           type: integer
           minimum: 1

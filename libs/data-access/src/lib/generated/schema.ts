@@ -92,6 +92,43 @@ export interface paths {
         patch: operations["updatePreferences"];
         trace?: never;
     };
+    "/bookings/{bookingId}/recovery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Options when the booked flight is delayed or cancelled
+         * @description Options come from fixed airline rules. The explanation is automated text, or AI-written text when a model is configured, and is labelled by `source`; it never adds options.
+         */
+        get: operations["getRecoveryPlan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bookings/{bookingId}/rebook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move the booking to one of the offered alternative flights */
+        post: operations["rebook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/flights/events": {
         parameters: {
             query?: never;
@@ -133,6 +170,21 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        RecoveryOption: {
+            /** @enum {string} */
+            kind: "rebook" | "refund" | "meal-voucher" | "hotel";
+            flight?: components["schemas"]["Flight"];
+        };
+        RecoveryPlan: {
+            delayMinutes: number;
+            facts: string[];
+            options: components["schemas"]["RecoveryOption"][];
+            explanation: {
+                text: string;
+                /** @enum {string} */
+                source: "rules" | "ai";
+            };
+        };
         FlightChange: {
             /** @enum {string} */
             status?: "scheduled" | "boarding" | "departed" | "arrived" | "delayed" | "cancelled";
@@ -173,6 +225,8 @@ export interface components {
             status: "scheduled" | "boarding" | "departed" | "arrived" | "delayed" | "cancelled";
             terminal?: string;
             gate?: string;
+            /** Format: date-time */
+            scheduledDepartsAt?: string;
             revision?: number;
         };
         Preferences: {
@@ -410,6 +464,109 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["VersionConflict"];
                 };
+            };
+            /** @description If-Match header missing */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getRecoveryPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: components["parameters"]["BookingId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The plan */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryPlan"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such booking for this traveller */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    rebook: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": number;
+            };
+            path: {
+                bookingId: components["parameters"]["BookingId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    flightNumber: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The rebooked booking, with a new boarding pass */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such booking for this traveller */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Booking changed since the version in If-Match */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionConflict"];
+                };
+            };
+            /** @description That flight is not one of the offered options */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description If-Match header missing */
             428: {
