@@ -1,0 +1,130 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 20
+
+jobs:
+  # Stages 1-3: lint -> unit tests -> build, scoped to what the change affects.
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: nrwl/nx-set-shas@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: .nx/cache
+          key: nx-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: nx-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+      - run: npm ci
+      - run: npx nx format:check
+      - name: Generated API client matches the OpenAPI contract
+        run: |
+          npx nx run data-access:generate-client --skip-nx-cache
+          git diff --exit-code libs/data-access/src/lib/generated
+      - run: npx nx affected -t lint test build build-storybook --parallel=3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: |
+            dist/apps
+            dist/storybook
+          retention-days: 7
+
+  # Stage 4: SAST. CodeQL runs in codeql.yml (it needs its own permissions); Semgrep gates here.
+  semgrep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: semgrep/semgrep:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fail on ERROR-severity findings
+        run: semgrep scan --error --severity ERROR --config p/typescript --config p/owasp-top-ten --config p/secrets .
+
+  # Stage 5: SCA.
+  sca:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      # Runtime dependencies only: dev-tool advisories do not ship in the app.
+      - run: npm audit --omit=dev --audit-level=high
+      - uses: dependency-check/Dependency-Check_Action@main
+        env:
+          JAVA_HOME: /opt/jdk
+        with:
+          project: skypass
+          path: .
+          format: HTML
+          args: >-
+            --failOnCVSS 7
+            --nvdApiKey ${{ secrets.NVD_API_KEY }}
+            --disableAssembly
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-check-report
+          path: reports
+          retention-days: 14
+
+  # Stage 6: secrets scan over full history.
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Stage 7: DAST. ZAP drives the running API from the OpenAPI contract.
+  dast:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --omit=dev
+      - name: Start API
+        run: |
+          node dist/apps/api/main.js &
+          npx --yes wait-on@7 http-get://localhost:3000/api/health --timeout 30000
+      - uses: zaproxy/action-api-scan@v0.9.0
+        with:
+          target: libs/data-access/openapi/skypass.yaml
+          format: openapi
+          fail_action: true
+          allow_issue_writing: false
+          cmd_options: -I

@@ -1,0 +1,20 @@
+node_modules/
+dist/
+tmp/
+coverage/
+.nx/cache
+.nx/workspace-data
+.angular/
+storybook-static/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Capacitor native projects keep their own ignores; local build output only
+**/android/.gradle/
+**/android/build/
+**/ios/App/Pods/
+.cursor/rules/nx-rules.mdc
+.github/instructions/nx.instructions.md

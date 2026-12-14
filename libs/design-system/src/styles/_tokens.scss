@@ -1,0 +1,64 @@
+// Aurora Air palette. Every text/background pair is asserted >= WCAG AA in tokens.spec.ts,
+// so edit values there-and-here together.
+@mixin dark-palette {
+  --sp-color-bg: #0b1220;
+  --sp-color-surface: #131c2e;
+  --sp-color-text: #f2f4f7;
+  --sp-color-text-muted: #b0b8c6;
+  --sp-color-border: #344054;
+  --sp-color-primary: #4fd1c5;
+  --sp-color-on-primary: #04201e;
+  --sp-color-focus: #84caff;
+  --sp-color-success-fg: #75e0a7;
+  --sp-color-success-bg: #0b3d26;
+  --sp-color-warning-fg: #fec84b;
+  --sp-color-warning-bg: #4a2f05;
+  --sp-color-danger-fg: #fda29b;
+  --sp-color-danger-bg: #55160f;
+  --sp-color-neutral-fg: #d0d5dd;
+  --sp-color-neutral-bg: #1d2939;
+}
+
+:root {
+  --sp-color-bg: #f6f8fb;
+  --sp-color-surface: #ffffff;
+  --sp-color-text: #101828;
+  --sp-color-text-muted: #475467;
+  --sp-color-border: #d0d5dd;
+  --sp-color-primary: #006b7a;
+  --sp-color-on-primary: #ffffff;
+  --sp-color-focus: #1849a9;
+  --sp-color-success-fg: #067647;
+  --sp-color-success-bg: #ecfdf3;
+  --sp-color-warning-fg: #93370d;
+  --sp-color-warning-bg: #fffaeb;
+  --sp-color-danger-fg: #b42318;
+  --sp-color-danger-bg: #fef3f2;
+  --sp-color-neutral-fg: #344054;
+  --sp-color-neutral-bg: #f2f4f7;
+
+  --sp-space-1: 0.25rem;
+  --sp-space-2: 0.5rem;
+  --sp-space-3: 0.75rem;
+  --sp-space-4: 1rem;
+  --sp-space-6: 1.5rem;
+  --sp-radius-sm: 0.5rem;
+  --sp-radius-md: 0.875rem;
+  --sp-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Arabic', sans-serif;
+  // rem throughout so OS-level text scaling reaches every component.
+  --sp-font-size-sm: 0.875rem;
+  --sp-font-size-md: 1rem;
+  --sp-font-size-lg: 1.25rem;
+  --sp-font-size-xl: 1.75rem;
+  --sp-touch-target: 2.75rem;
+}
+
+:root[data-theme='dark'] {
+  @include dark-palette;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include dark-palette;
+  }
+}

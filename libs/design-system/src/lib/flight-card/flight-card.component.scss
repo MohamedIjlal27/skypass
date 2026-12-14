@@ -1,0 +1,60 @@
+:host {
+  display: block;
+}
+
+.card {
+  padding: var(--sp-space-4);
+  border: 1px solid var(--sp-color-border);
+  border-radius: var(--sp-radius-md);
+  background: var(--sp-color-surface);
+  color: var(--sp-color-text);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-space-3);
+}
+
+.number {
+  font-weight: 600;
+  color: var(--sp-color-text-muted);
+}
+
+.route {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: var(--sp-space-4);
+}
+
+.stop {
+  display: flex;
+  flex-direction: column;
+}
+
+.code {
+  font-size: var(--sp-font-size-xl);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.city,
+.departure {
+  color: var(--sp-color-text-muted);
+  font-size: var(--sp-font-size-sm);
+}
+
+.departure {
+  margin: 0;
+}
+
+.arrow {
+  font-size: var(--sp-font-size-lg);
+  color: var(--sp-color-primary);
+}
+
+:host-context([dir='rtl']) .arrow {
+  transform: scaleX(-1);
+}
