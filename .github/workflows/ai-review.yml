@@ -23,7 +23,9 @@ jobs:
         with:
           node-version: 22
       - name: Collect the diff
-        run: git diff origin/${{ github.base_ref }}...HEAD -- . ':!package-lock.json' ':!libs/data-access/src/lib/generated' > pr.diff
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: git diff "origin/$BASE_REF...HEAD" -- . ':!package-lock.json' ':!libs/data-access/src/lib/generated' > pr.diff
       - name: Review
         run: node tools/ai-review/review.mjs
         env:
