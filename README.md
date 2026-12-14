@@ -124,7 +124,7 @@ Nothing here is required to run the app. Each is off until configured:
 3. **Offline**: open AUR 118, go offline in dev tools, change the meal. A banner shows the pending change; reconnect and watch it sync.
 4. **Boarding pass**: open it; the QR is a BCBP string built in `libs/domain`.
 5. **Live status**: cancel AUR 204 as operations (client credentials with `ops:write`):
-   `POST /api/ops/flights/AUR204/status {"status":"cancelled"}`. The open app shows an alert without refreshing.
+   `POST /api/ops/flights/AUR%20204/status {"status":"cancelled"}`. The open app shows an alert without refreshing.
 6. **Assistant**: open the cancelled trip, "Get help", and rebook onto AUR 206. The boarding pass is replaced.
 7. **Arabic**: Account, then the language switch. Layout mirrors and dates, plurals and the assistant text change language.
 8. **Architecture**: try importing `infrastructure` from `application`; lint fails. Then show `docs/security-checklist.md`.
