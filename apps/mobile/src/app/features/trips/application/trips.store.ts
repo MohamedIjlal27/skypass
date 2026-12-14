@@ -1,8 +1,15 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { applyPatch, type Booking, type PreferencesPatch } from '@skypass/domain';
+import {
+  applyFlightEvent,
+  applyPatch,
+  type Booking,
+  type FlightEvent,
+  type PreferencesPatch,
+} from '@skypass/domain';
 import { backoffDelay } from '@skypass/shared-utils';
 import { AuthStore } from '../../auth/application/auth.store';
-import { Connectivity, type PendingEdit, TripStore } from './ports';
+import { runLiveStatus } from './live-status';
+import { Connectivity, FlightStream, type PendingEdit, TripStore } from './ports';
 import { SyncEngine, type SyncNotice } from './sync-engine';
 import { TripsGateway } from './ports';
 
@@ -15,6 +22,8 @@ export class TripsStore {
   private readonly engine = new SyncEngine(this.store, inject(TripsGateway));
   private readonly auth = inject(AuthStore);
   private readonly connectivity = inject(Connectivity);
+  private readonly stream = inject(FlightStream);
+  private live: AbortController | undefined;
 
   private readonly server = signal<Booking[]>([]);
   private readonly queue = signal<PendingEdit[]>([]);
@@ -30,6 +39,8 @@ export class TripsStore {
   readonly lastSyncedAt = this.syncedAt.asReadonly();
   readonly pendingCount = computed(() => this.queue().length);
   readonly notices = signal<SyncNotice[]>([]);
+  /** Flight changes that arrived live and have not been dismissed. */
+  readonly alerts = signal<FlightEvent[]>([]);
   readonly offline = computed(() => !this.connectivity.online());
   /** True when the screen shows data the server has not confirmed recently. */
   readonly stale = computed(() => this.offline() || this.failedAt() !== undefined);
@@ -59,9 +70,11 @@ export class TripsStore {
       });
     });
     effect(() => {
-      if (this.connectivity.online() && this.auth.status() === 'signed-in') {
-        untracked(() => void this.sync());
-      }
+      const active = this.connectivity.online() && this.auth.status() === 'signed-in';
+      untracked(() => {
+        if (active) this.startLive();
+        else this.stopLive();
+      });
     });
   }
 
@@ -79,6 +92,7 @@ export class TripsStore {
 
   dismissNotices(): void {
     this.notices.set([]);
+    this.alerts.set([]);
   }
 
   sync(): Promise<void> {
@@ -86,6 +100,40 @@ export class TripsStore {
       this.inFlight = undefined;
     });
     return this.inFlight;
+  }
+
+  /** Connecting also syncs: the stream does not replay, so a (re)connection is the moment to catch up. */
+  private startLive(): void {
+    if (this.live) return;
+    const controller = new AbortController();
+    this.live = controller;
+    void runLiveStatus({
+      stream: this.stream,
+      signal: controller.signal,
+      onConnected: () => void this.sync(),
+      onEvent: (event) => void this.applyLive(event),
+    });
+  }
+
+  private stopLive(): void {
+    this.live?.abort();
+    this.live = undefined;
+  }
+
+  private async applyLive(event: FlightEvent): Promise<void> {
+    const affected = (await this.store.bookings()).filter(
+      (b) => b.flight.number === event.flightNumber,
+    );
+    const changed = affected.filter((b) => applyFlightEvent(b.flight, event) !== b.flight);
+    if (changed.length === 0) return;
+    for (const booking of changed) {
+      await this.store.put({ ...booking, flight: applyFlightEvent(booking.flight, event) });
+    }
+    await this.refreshLocal();
+    this.alerts.update((existing) => [
+      ...existing.filter((a) => a.flightNumber !== event.flightNumber),
+      event,
+    ]);
   }
 
   private async open(): Promise<void> {
@@ -126,10 +174,12 @@ export class TripsStore {
 
   private async wipe(): Promise<void> {
     clearTimeout(this.retryTimer);
+    this.stopLive();
     await this.store.clear();
     this.server.set([]);
     this.queue.set([]);
     this.notices.set([]);
+    this.alerts.set([]);
     this.syncedAt.set(undefined);
     this.failedAt.set(undefined);
     this.loaded.set(false);

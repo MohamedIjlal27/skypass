@@ -1,4 +1,5 @@
-import type { Booking, MealPreference, Preferences } from '@skypass/domain';
+import type { Booking, FlightEvent, MealPreference, Preferences } from '@skypass/domain';
+import { presentStatus } from './flight-status.presenter';
 import type { SyncNotice } from '../application/sync-engine';
 
 const timeOnly = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
@@ -32,4 +33,9 @@ export function describeNotice(notice: SyncNotice): string {
   if (notice.kind === 'rejected') return 'A change could not be saved and was discarded.';
   const fields = notice.fields.map((field) => FIELD_NAMES[field]).join(' and ');
   return `Your ${fields} was changed elsewhere first, so that newer choice was kept.`;
+}
+
+export function describeAlert(event: FlightEvent): string {
+  const gate = event.gate ? `, gate ${event.gate}` : '';
+  return `${event.flightNumber}: ${presentStatus(event.status).label.toLowerCase()}${gate}, departs ${formatTime(event.departsAt)}.`;
 }

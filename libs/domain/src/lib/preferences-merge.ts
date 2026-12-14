@@ -8,8 +8,10 @@ export interface MergeResult {
 }
 
 /** Keys explicitly set to `undefined` (as validated DTO instances carry) must not erase a value. */
-export const definedOnly = (patch: PreferencesPatch): PreferencesPatch =>
-  Object.fromEntries(Object.entries(patch).filter(([, value]) => value !== undefined));
+export const definedOnly = <T extends object>(patch: T): Partial<T> =>
+  Object.fromEntries(
+    Object.entries(patch).filter(([, value]) => value !== undefined),
+  ) as Partial<T>;
 
 export const applyPatch = (preferences: Preferences, patch: PreferencesPatch): Preferences => ({
   ...preferences,

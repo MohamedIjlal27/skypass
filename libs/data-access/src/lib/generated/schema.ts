@@ -92,10 +92,71 @@ export interface paths {
         patch: operations["updatePreferences"];
         trace?: never;
     };
+    "/flights/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live status of the traveller's flights (Server-Sent Events)
+         * @description Long-lived stream. Each `flight-status` event carries a FlightEvent snapshot, with the revision as the SSE id. After a reconnect, re-fetch /bookings to catch up; events are not replayed.
+         */
+        get: operations["streamFlightEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/flights/{flightNumber}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Operations feed - change a flight's live status */
+        post: operations["reportFlightChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        FlightChange: {
+            /** @enum {string} */
+            status?: "scheduled" | "boarding" | "departed" | "arrived" | "delayed" | "cancelled";
+            terminal?: string;
+            gate?: string;
+            /** Format: date-time */
+            departsAt?: string;
+            /** Format: date-time */
+            arrivesAt?: string;
+        };
+        FlightEvent: {
+            flightNumber: string;
+            revision: number;
+            /** Format: date-time */
+            at: string;
+            /** @enum {string} */
+            status: "scheduled" | "boarding" | "departed" | "arrived" | "delayed" | "cancelled";
+            terminal?: string;
+            gate?: string;
+            /** Format: date-time */
+            departsAt: string;
+            /** Format: date-time */
+            arrivesAt: string;
+        };
         Airport: {
             code: string;
             city: string;
@@ -112,6 +173,7 @@ export interface components {
             status: "scheduled" | "boarding" | "departed" | "arrived" | "delayed" | "cancelled";
             terminal?: string;
             gate?: string;
+            revision?: number;
         };
         Preferences: {
             /** @enum {string} */
@@ -351,6 +413,78 @@ export interface operations {
             };
             /** @description If-Match header missing */
             428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    streamFlightEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Event stream */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reportFlightChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                flightNumber: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlightChange"];
+            };
+        };
+        responses: {
+            /** @description Accepted for processing */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid change */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Token lacks the ops:write scope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown flight */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

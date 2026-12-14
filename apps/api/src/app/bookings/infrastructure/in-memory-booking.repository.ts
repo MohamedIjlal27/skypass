@@ -1,19 +1,21 @@
 import { Injectable } from '@nestjs/common';
-import type { Booking } from '@skypass/domain';
+import type { Booking, Flight } from '@skypass/domain';
 import { BookingRepository } from '../application/booking.repository';
-import { seedBookings } from './seed';
+import { seedBookings, seedFlights } from './seed';
 
 /** Stand-in for the Postgres repository: same contract, state lives for the life of the process. */
 @Injectable()
 export class InMemoryBookingRepository extends BookingRepository {
+  private readonly flights = new Map(seedFlights().map((flight) => [flight.number, flight]));
   private readonly byOwner = new Map<string, Map<string, Booking>>();
 
   async listFor(owner: string): Promise<Booking[]> {
-    return [...this.ownerBookings(owner).values()];
+    return [...this.ownerBookings(owner).values()].map((b) => this.withLiveFlight(b));
   }
 
   async findFor(owner: string, id: string): Promise<Booking | undefined> {
-    return this.ownerBookings(owner).get(id);
+    const booking = this.ownerBookings(owner).get(id);
+    return booking && this.withLiveFlight(booking);
   }
 
   async replace(owner: string, next: Booking, expectedVersion: number): Promise<boolean> {
@@ -23,10 +25,24 @@ export class InMemoryBookingRepository extends BookingRepository {
     return true;
   }
 
+  async findFlight(number: string): Promise<Flight | undefined> {
+    return this.flights.get(number);
+  }
+
+  async saveFlight(flight: Flight): Promise<void> {
+    this.flights.set(flight.number, flight);
+  }
+
+  private withLiveFlight(booking: Booking): Booking {
+    return { ...booking, flight: this.flights.get(booking.flight.number) ?? booking.flight };
+  }
+
   private ownerBookings(owner: string): Map<string, Booking> {
     let bookings = this.byOwner.get(owner);
     if (!bookings) {
-      bookings = new Map(seedBookings(owner).map((booking) => [booking.id, booking]));
+      bookings = new Map(
+        seedBookings(owner, [...this.flights.values()]).map((booking) => [booking.id, booking]),
+      );
       this.byOwner.set(owner, bookings);
     }
     return bookings;

@@ -48,6 +48,15 @@
           }
         }
       ]
+    },
+    {
+      "name": "ops:write",
+      "protocol": "openid-connect",
+      "description": "Operations feed: change live flight status",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      }
     }
   ],
   "clients": [
@@ -87,6 +96,19 @@
           }
         }
       ]
+    },
+    {
+      "clientId": "skypass-ops",
+      "name": "Operations feed (demo)",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "skypass-ops-dev-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect",
+      "defaultClientScopes": ["skypass-api-audience", "ops:write"],
+      "optionalClientScopes": []
     }
   ],
   "users": [
