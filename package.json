@@ -99,7 +99,7 @@
     "@sentry/node": "^11.27.0",
     "bullmq": "^6.7.14",
     "class-transformer": "^0.5.1",
-    "class-validator": "^0.14.0",
+    "class-validator": "^0.15.1",
     "helmet": "^8.3.1",
     "ionicons": "^7.4.0",
     "ioredis": "^6.1.1",
