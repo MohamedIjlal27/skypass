@@ -73,8 +73,8 @@
     "webpack-cli": "^5.1.4"
   },
   "dependencies": {
-    "@angular/animations": "~20.3.36",
-    "@angular/common": "~20.3.36",
+    "@angular/animations": "~22.3.3",
+    "@angular/common": "~22.3.3",
     "@angular/compiler": "~20.3.36",
     "@angular/core": "~20.3.36",
     "@angular/forms": "~20.3.36",
