@@ -39,7 +39,7 @@
     "@nx/webpack": "21.6.11",
     "@nx/workspace": "21.6.11",
     "@playwright/test": "^1.66.0",
-    "@schematics/angular": "~20.3.43",
+    "@schematics/angular": "~22.3.1",
     "@storybook/addon-docs": "9.1.9",
     "@storybook/angular": "9.1.9",
     "@swc-node/register": "~1.9.1",
