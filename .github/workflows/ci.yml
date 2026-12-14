@@ -68,7 +68,11 @@ jobs:
       - run: npm ci
       - uses: gradle/actions/setup-gradle@v4
       # Generates the git-ignored capacitor-cordova-android-plugins project Gradle expects.
-      - run: mkdir -p android/app/src/main/assets && npx cap update android
+      # The unit tests do not need the web app, only an index.html so Capacitor accepts the web directory.
+      - run: |
+          mkdir -p ../../dist/apps/mobile/browser android/app/src/main/assets
+          touch ../../dist/apps/mobile/browser/index.html
+          npx cap update android
         working-directory: apps/mobile
       - run: ./gradlew :skypass-secure-auth:testDebugUnitTest
         working-directory: apps/mobile/android
