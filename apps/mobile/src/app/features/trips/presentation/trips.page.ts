@@ -46,7 +46,7 @@ import { describeAlert, flightLabel } from './trip.presenter';
     }
     a.trip {
       display: block;
-      margin-bottom: 0.75rem;
+      margin-bottom: 1rem;
       color: inherit;
       text-decoration: none;
       border-radius: var(--sp-radius-md);
