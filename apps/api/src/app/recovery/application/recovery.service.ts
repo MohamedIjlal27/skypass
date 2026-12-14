@@ -3,7 +3,7 @@ import { type Booking, planRecovery, type RecoveryPlan } from '@skypass/domain';
 import { BookingRepository } from '../../bookings/application/booking.repository';
 import { BookingNotFoundError, VersionConflictError } from '../../bookings/application/errors';
 import { issueBoardingPass } from '../../bookings/infrastructure/boarding-pass';
-import { type Explanation, RecoveryAdvisor } from './advisor';
+import { type Explanation, type Language, RecoveryAdvisor } from './advisor';
 
 export class OptionNotOfferedError extends Error {}
 
@@ -18,10 +18,15 @@ export class RecoveryService {
     private readonly advisor: RecoveryAdvisor,
   ) {}
 
-  async plan(owner: string, bookingId: string, now = new Date()): Promise<ExplainedPlan> {
+  async plan(
+    owner: string,
+    bookingId: string,
+    language: Language = 'en',
+    now = new Date(),
+  ): Promise<ExplainedPlan> {
     const booking = await this.booking(owner, bookingId);
     const plan = planRecovery(booking.flight, await this.repository.flights(), now);
-    return { ...plan, explanation: await this.advisor.explain(booking.flight, plan) };
+    return { ...plan, explanation: await this.advisor.explain(booking.flight, plan, language) };
   }
 
   /** Rebooking is allowed only onto a flight the rules offer right now, never onto whatever the client names. */

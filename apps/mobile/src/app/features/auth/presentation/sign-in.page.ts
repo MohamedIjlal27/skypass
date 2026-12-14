@@ -2,12 +2,14 @@ import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/cor
 import { Router } from '@angular/router';
 import { IonButton, IonContent } from '@ionic/angular/standalone';
 import { AuthStore } from '../application/auth.store';
-import { NOTICE_TEXT } from './auth-notice';
+import { I18n } from '../../../core/i18n/i18n.service';
+import { LanguageToggleComponent } from '../../../core/i18n/language-toggle.component';
+import { noticeKey } from './auth-notice';
 
 @Component({
   selector: 'sp-sign-in-page',
   standalone: true,
-  imports: [IonContent, IonButton],
+  imports: [IonContent, IonButton, LanguageToggleComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     main {
@@ -36,18 +38,23 @@ import { NOTICE_TEXT } from './auth-notice';
   template: `
     <ion-content>
       <main>
-        <h1>Aurora Air</h1>
-        <p>Your trips and boarding passes, wherever you are.</p>
+        <sp-language-toggle />
+        <h1>{{ i18n.t('app.name') }}</h1>
+        <p>{{ i18n.t('signIn.tagline') }}</p>
         @if (notice(); as text) {
           <p class="notice" role="alert">{{ text }}</p>
         }
         @if (auth.status() === 'locked') {
-          <ion-button expand="block" (click)="auth.unlock()">Unlock with biometrics</ion-button>
-          <ion-button expand="block" fill="outline" (click)="auth.signIn()"
-            >Sign in with password</ion-button
-          >
+          <ion-button expand="block" (click)="auth.unlock()">{{
+            i18n.t('signIn.unlock')
+          }}</ion-button>
+          <ion-button expand="block" fill="outline" (click)="auth.signIn()">{{
+            i18n.t('signIn.password')
+          }}</ion-button>
         } @else {
-          <ion-button expand="block" (click)="auth.signIn()">Sign in</ion-button>
+          <ion-button expand="block" (click)="auth.signIn()">{{
+            i18n.t('signIn.signIn')
+          }}</ion-button>
         }
       </main>
     </ion-content>
@@ -55,6 +62,7 @@ import { NOTICE_TEXT } from './auth-notice';
 })
 export class SignInPageComponent {
   protected readonly auth = inject(AuthStore);
+  protected readonly i18n = inject(I18n);
 
   constructor() {
     const router = inject(Router);
@@ -66,6 +74,6 @@ export class SignInPageComponent {
 
   protected notice(): string | undefined {
     const notice = this.auth.notice();
-    return notice ? NOTICE_TEXT[notice] : undefined;
+    return notice ? this.i18n.t(noticeKey(notice)) : undefined;
   }
 }

@@ -14,12 +14,13 @@ import {
 import type { RecoveryOption } from '@skypass/domain';
 import type { RecoveryAdvice } from '../application/ports';
 import { TripsStore } from '../application/trips.store';
-import { formatDeparture } from './trip.presenter';
+import { I18n } from '../../../core/i18n/i18n.service';
+import type { MessageKey } from '../../../core/i18n/messages.en';
 
-const REFUSAL: Record<'changed' | 'refused' | 'unreachable', string> = {
-  changed: 'Your booking changed while you were reading. Please review the options again.',
-  refused: 'That option is no longer available.',
-  unreachable: 'Could not reach Aurora Air. Check your connection and try again.',
+const REFUSAL: Record<'changed' | 'refused' | 'unreachable', MessageKey> = {
+  changed: 'help.changed',
+  refused: 'help.refused',
+  unreachable: 'help.unreachable',
 };
 
 @Component({
@@ -78,9 +79,9 @@ const REFUSAL: Record<'changed' | 'refused' | 'unreachable', string> = {
     <ion-header>
       <ion-toolbar>
         <ion-buttons slot="start"
-          ><ion-back-button [defaultHref]="'/trips/' + id()" text="Trip"
+          ><ion-back-button [defaultHref]="'/trips/' + id()" [text]="i18n.t('nav.trip')"
         /></ion-buttons>
-        <ion-title>Help with your flight</ion-title>
+        <ion-title>{{ i18n.t('help.title') }}</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
@@ -89,34 +90,30 @@ const REFUSAL: Record<'changed' | 'refused' | 'unreachable', string> = {
           Recovery options need a connection. They will appear once you are online.
         </p>
       } @else if (advice.isLoading()) {
-        <ion-spinner aria-label="Loading your options" />
+        <ion-spinner [attr.aria-label]="i18n.t('help.loading')" />
       } @else if (advice.error()) {
-        <p class="error" role="alert">Could not load your options.</p>
-        <ion-button fill="outline" (click)="advice.reload()">Try again</ion-button>
+        <p class="error" role="alert">{{ i18n.t('help.error') }}</p>
+        <ion-button fill="outline" (click)="advice.reload()">{{ i18n.t('help.retry') }}</ion-button>
       } @else if (advice.value(); as plan) {
         <section class="summary" role="status">
           <p>{{ plan.explanation.text }}</p>
           <p class="source">
-            {{
-              plan.explanation.source === 'ai'
-                ? 'Wording written by AI from the facts of your flight.'
-                : 'Automated guidance.'
-            }}
-            Options always come from Aurora Air’s rules.
+            {{ i18n.t(plan.explanation.source === 'ai' ? 'help.source.ai' : 'help.source.rules') }}
+            {{ i18n.t('help.rulesNote') }}
           </p>
         </section>
 
         @if (plan.options.length > 0) {
-          <h2>Your options</h2>
+          <h2>{{ i18n.t('help.options') }}</h2>
           <ul>
             @for (option of plan.options; track $index) {
               <li>
                 <h3>{{ title(option) }}</h3>
                 <p>{{ detail(option) }}</p>
                 @if (option.kind === 'rebook' && option.flight; as flight) {
-                  <ion-button (click)="confirmRebook(flight.number)"
-                    >Move me to {{ flight.number }}</ion-button
-                  >
+                  <ion-button (click)="confirmRebook(flight.number)">{{
+                    i18n.t('help.move', { flight: flight.number })
+                  }}</ion-button>
                 }
               </li>
             }
@@ -131,50 +128,57 @@ const REFUSAL: Record<'changed' | 'refused' | 'unreachable', string> = {
 })
 export class HelpPageComponent {
   protected readonly trips = inject(TripsStore);
+  protected readonly i18n = inject(I18n);
   private readonly alerts = inject(AlertController);
   private readonly router = inject(Router);
 
   readonly id = input.required<string>();
 
-  protected readonly advice = resource<RecoveryAdvice | undefined, string | undefined>({
-    params: () => (this.trips.offline() ? undefined : this.id()),
-    loader: ({ params }) => (params ? this.trips.advice(params) : Promise.resolve(undefined)),
+  protected readonly advice = resource<
+    RecoveryAdvice | undefined,
+    { id: string; language: 'en' | 'ar' } | undefined
+  >({
+    // Reading the language here re-fetches the explanation when it is switched.
+    params: () =>
+      this.trips.offline() ? undefined : { id: this.id(), language: this.i18n.language() },
+    loader: ({ params }) =>
+      params ? this.trips.advice(params.id, params.language) : Promise.resolve(undefined),
   });
   protected readonly message = signal('');
 
   protected title(option: RecoveryOption): string {
     switch (option.kind) {
       case 'rebook':
-        return `${option.flight.number} · ${formatDeparture(option.flight.departsAt)}`;
+        return `${option.flight.number} · ${this.i18n.formatDateTime(option.flight.departsAt)}`;
       case 'refund':
-        return 'Refund';
+        return this.i18n.t('help.refund');
       case 'meal-voucher':
-        return 'Meal voucher';
+        return this.i18n.t('help.meal');
       case 'hotel':
-        return 'Hotel';
+        return this.i18n.t('help.hotel');
     }
   }
 
   protected detail(option: RecoveryOption): string {
     switch (option.kind) {
       case 'rebook':
-        return 'Your boarding pass is replaced and your seat preference is kept.';
+        return this.i18n.t('help.rebookDetail');
       case 'refund':
-        return 'Ask at any Aurora Air desk and show your booking reference.';
+        return this.i18n.t('help.refundDetail');
       case 'meal-voucher':
-        return 'Collect it at any Aurora Air desk in the airport.';
+        return this.i18n.t('help.mealDetail');
       case 'hotel':
-        return 'Ask at an Aurora Air desk; staff will arrange a room.';
+        return this.i18n.t('help.hotelDetail');
     }
   }
 
   protected async confirmRebook(flightNumber: string): Promise<void> {
     const alert = await this.alerts.create({
-      header: `Move to ${flightNumber}?`,
-      message: 'Your current boarding pass will stop working and a new one is issued.',
+      header: this.i18n.t('help.confirmHeader', { flight: flightNumber }),
+      message: this.i18n.t('help.confirmMessage'),
       buttons: [
-        { text: 'Keep my flight', role: 'cancel' },
-        { text: 'Move me', role: 'confirm' },
+        { text: this.i18n.t('help.keep'), role: 'cancel' },
+        { text: this.i18n.t('help.confirm'), role: 'confirm' },
       ],
     });
     await alert.present();
@@ -183,7 +187,7 @@ export class HelpPageComponent {
     const outcome = await this.trips.rebook(this.id(), flightNumber);
     if (outcome === 'done') await this.router.navigate(['/trips', this.id()]);
     else {
-      this.message.set(REFUSAL[outcome]);
+      this.message.set(this.i18n.t(REFUSAL[outcome]));
       this.advice.reload();
     }
   }

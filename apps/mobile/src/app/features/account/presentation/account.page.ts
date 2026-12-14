@@ -16,7 +16,10 @@ import {
 } from '@ionic/angular/standalone';
 import { AuthStore } from '../../auth/application/auth.store';
 import { API_CLIENT } from '../../auth/application/ports';
-import { NOTICE_TEXT } from '../../auth/presentation/auth-notice';
+import { Analytics } from '../../../core/analytics/analytics.service';
+import { I18n } from '../../../core/i18n/i18n.service';
+import { LanguageToggleComponent } from '../../../core/i18n/language-toggle.component';
+import { noticeKey } from '../../auth/presentation/auth-notice';
 
 @Component({
   selector: 'sp-account-page',
@@ -34,23 +37,24 @@ import { NOTICE_TEXT } from '../../auth/presentation/auth-notice';
     IonNote,
     IonToggle,
     IonButton,
+    LanguageToggleComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ion-header>
       <ion-toolbar>
         <ion-buttons slot="start"
-          ><ion-back-button defaultHref="/trips" text="Trips"
+          ><ion-back-button defaultHref="/trips" [text]="i18n.t('nav.trips')"
         /></ion-buttons>
-        <ion-title>Account</ion-title>
+        <ion-title>{{ i18n.t('account.title') }}</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
       <ion-list [inset]="true">
         <ion-item>
           <ion-label>
-            <h2>Signed in as</h2>
-            <p>{{ auth.username() ?? 'Traveller' }}</p>
+            <h2>{{ i18n.t('account.signedInAs') }}</h2>
+            <p>{{ auth.username() ?? i18n.t('account.traveller') }}</p>
           </ion-label>
         </ion-item>
         <ion-item>
@@ -59,43 +63,60 @@ import { NOTICE_TEXT } from '../../auth/presentation/auth-notice';
             [disabled]="!auth.biometricAvailable()"
             (ionChange)="toggleBiometric($event.detail.checked)"
           >
-            Biometric unlock
+            {{ i18n.t('account.biometric') }}
           </ion-toggle>
         </ion-item>
       </ion-list>
 
       @if (auth.compromised()) {
-        <p role="alert">
-          This device appears to be modified, so biometric unlock is switched off and your session
-          is kept in memory only.
-        </p>
+        <p role="alert">{{ i18n.t('account.compromised') }}</p>
       } @else if (!auth.biometricAvailable()) {
-        <ion-note>Set up a fingerprint or face on this device to enable biometric unlock.</ion-note>
+        <ion-note>{{ i18n.t('account.noBiometric') }}</ion-note>
       }
       @if (notice(); as text) {
         <p role="status">{{ text }}</p>
       }
 
-      <ion-button fill="outline" (click)="checkApi()">Check API connection</ion-button>
+      <ion-list [inset]="true">
+        <ion-item>
+          <ion-label>{{ i18n.t('account.language') }}</ion-label>
+          <sp-language-toggle />
+        </ion-item>
+        <ion-item>
+          <ion-toggle
+            [checked]="analytics.consent() === 'granted'"
+            (ionChange)="analytics.setConsent($event.detail.checked)"
+          >
+            {{ i18n.t('account.analytics') }}
+            <ion-note color="medium" class="ion-text-wrap">{{
+              i18n.t('account.analyticsHint')
+            }}</ion-note>
+          </ion-toggle>
+        </ion-item>
+      </ion-list>
+
+      <ion-button fill="outline" (click)="checkApi()">{{ i18n.t('account.checkApi') }}</ion-button>
       @if (apiResult(); as result) {
         <p role="status">{{ result }}</p>
       }
 
-      <ion-button color="danger" expand="block" class="ion-margin-top" (click)="signOut()"
-        >Sign out</ion-button
-      >
+      <ion-button color="danger" expand="block" class="ion-margin-top" (click)="signOut()">{{
+        i18n.t('account.signOut')
+      }}</ion-button>
     </ion-content>
   `,
 })
 export class AccountPageComponent {
   protected readonly auth = inject(AuthStore);
+  protected readonly i18n = inject(I18n);
+  protected readonly analytics = inject(Analytics);
   private readonly api = inject(API_CLIENT);
   private readonly router = inject(Router);
   protected readonly apiResult = signal<string | undefined>(undefined);
 
   protected notice(): string | undefined {
     const notice = this.auth.notice();
-    return notice ? NOTICE_TEXT[notice] : undefined;
+    return notice ? this.i18n.t(noticeKey(notice)) : undefined;
   }
 
   protected async toggleBiometric(enabled: boolean): Promise<void> {
@@ -109,11 +130,14 @@ export class AccountPageComponent {
       const { data, response } = await this.api.GET('/me');
       this.apiResult.set(
         data
-          ? `API says: ${data.subject} (${data.scopes.join(', ')})`
-          : `API returned ${response.status}`,
+          ? this.i18n.t('account.apiSays', {
+              subject: data.subject,
+              scopes: data.scopes.join(', '),
+            })
+          : this.i18n.t('account.apiStatus', { status: response.status }),
       );
     } catch {
-      this.apiResult.set('The API is unreachable.');
+      this.apiResult.set(this.i18n.t('account.apiDown'));
     }
   }
 

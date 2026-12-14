@@ -99,8 +99,8 @@ export class TripsStore {
   }
 
   /** Needs the server: options depend on live schedules, so there is nothing sensible to show offline. */
-  advice(bookingId: string): Promise<RecoveryAdvice> {
-    return this.gateway.recovery(bookingId);
+  advice(bookingId: string, language: 'en' | 'ar'): Promise<RecoveryAdvice> {
+    return this.gateway.recovery(bookingId, language);
   }
 
   async rebook(

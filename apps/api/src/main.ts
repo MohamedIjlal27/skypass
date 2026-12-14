@@ -1,25 +1,22 @@
-import { Logger, ValidationPipe } from '@nestjs/common';
+import { startTelemetry } from './telemetry/telemetry';
+
+// Must run before the modules it instruments are loaded.
+const stopTelemetry = startTelemetry();
+
+import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import helmet from 'helmet';
 import { AppModule } from './app/app.module';
+import { configureApp, settingsFromEnv } from './configure-app';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  app.use(helmet());
-  app.useGlobalPipes(
-    new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
-  );
-  // Deny by default: browsers and WebViews on other origins only get through when explicitly listed.
-  const origins = (process.env['CORS_ORIGINS'] ?? '').split(',').filter(Boolean);
-  app.enableCors({
-    origin: origins,
-    methods: ['GET', 'PATCH'],
-    allowedHeaders: ['Authorization', 'Content-Type', 'If-Match'],
-  });
-  app.setGlobalPrefix('api');
+  // bodyParser is off so configureApp can install the size-limited one.
+  const app = await NestFactory.create(AppModule, { bodyParser: false });
+  configureApp(app, settingsFromEnv(process.env));
+  app.enableShutdownHooks();
   const port = Number(process.env.PORT ?? 3000);
   await app.listen(port);
   Logger.log(`API listening on :${port}/api`);
+  process.once('SIGTERM', () => void stopTelemetry());
 }
 
 void bootstrap();

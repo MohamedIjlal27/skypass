@@ -48,7 +48,7 @@ export interface RecoveryAdvice extends RecoveryPlan {
 
 export abstract class TripsGateway {
   abstract fetchAll(): Promise<Booking[]>;
-  abstract recovery(id: string): Promise<RecoveryAdvice>;
+  abstract recovery(id: string, language: 'en' | 'ar'): Promise<RecoveryAdvice>;
   abstract rebook(id: string, version: number, flightNumber: string): Promise<PatchResult>;
   abstract patchPreferences(
     id: string,
