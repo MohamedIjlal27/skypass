@@ -18,3 +18,7 @@ storybook-static/
 **/ios/App/Pods/
 .cursor/rules/nx-rules.mdc
 .github/instructions/nx.instructions.md
+
+.build/
+Package.resolved
+local.properties

@@ -6,3 +6,7 @@
 .angular
 
 libs/data-access/src/lib/generated
+
+apps/mobile/android
+apps/mobile/ios
+libs/secure-auth/android/build
