@@ -3,7 +3,14 @@ import { TestBed } from '@angular/core/testing';
 import type { Booking, PreferencesPatch } from '@skypass/domain';
 import { AuthStore } from '../../auth/application/auth.store';
 import { MemoryTripStore } from './memory-trip-store';
-import { Connectivity, type PatchResult, TripsGateway, TripStore, Unreachable } from './ports';
+import {
+  Connectivity,
+  FlightStream,
+  type PatchResult,
+  TripsGateway,
+  TripStore,
+  Unreachable,
+} from './ports';
 import { TripsStore } from './trips.store';
 
 const booking = {
@@ -32,6 +39,13 @@ class FlakyServer extends TripsGateway {
   }
 }
 
+/** A connection that stays open and silent, so these tests are only about syncing. */
+const IDLE_STREAM = {
+  open: () => ({
+    [Symbol.asyncIterator]: () => ({ next: () => new Promise<never>(() => undefined) }),
+  }),
+};
+
 describe('TripsStore', () => {
   const status = signal<'signed-in' | 'signed-out'>('signed-in');
   const online = signal(true);
@@ -50,6 +64,7 @@ describe('TripsStore', () => {
       providers: [
         { provide: TripStore, useValue: local },
         { provide: TripsGateway, useValue: server },
+        { provide: FlightStream, useValue: IDLE_STREAM },
         { provide: Connectivity, useValue: { online } },
         { provide: AuthStore, useValue: { status } },
       ],

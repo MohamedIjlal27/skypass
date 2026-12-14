@@ -1,5 +1,5 @@
 import { ForbiddenException, UnauthorizedException, type ExecutionContext } from '@nestjs/common';
-import { Reflector } from '@nestjs/core';
+import { type Reflector } from '@nestjs/core';
 import { REQUIRED_SCOPES, IS_PUBLIC } from './auth.decorators';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { InvalidTokenError, type JwtVerifier } from './jwt-verifier';

@@ -25,6 +25,8 @@ export interface Flight {
   status: FlightStatus;
   terminal?: string;
   gate?: string;
+  /** Increases with every live update; lets duplicates and late arrivals be ignored. */
+  revision?: number;
 }
 
 export interface BoardingPass {

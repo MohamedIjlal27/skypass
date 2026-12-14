@@ -6,6 +6,7 @@ import { BookingsController } from './presentation/bookings.controller';
 
 @Module({
   controllers: [BookingsController],
+  exports: [BookingRepository],
   providers: [BookingService, { provide: BookingRepository, useClass: InMemoryBookingRepository }],
 })
 export class BookingsModule {}

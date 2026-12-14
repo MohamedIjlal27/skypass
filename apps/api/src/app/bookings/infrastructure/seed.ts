@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { buildBcbp, type Booking } from '@skypass/domain';
+import { buildBcbp, type Booking, type Flight } from '@skypass/domain';
 
 const HOUR = 3_600_000;
 const COMPARTMENT: Record<Booking['cabin'], 'Y' | 'W' | 'C'> = {
@@ -70,10 +70,28 @@ const TEMPLATES: Template[] = [
   },
 ];
 
-/** Demo inventory: every traveller gets the same three trips, dated relative to now. */
-export function seedBookings(owner: string, now = Date.now()): Booking[] {
-  return TEMPLATES.map((t, index) => {
+/** The airline's schedule, dated relative to `now`. Shared by every traveller, so live updates reach all of them. */
+export function seedFlights(now = Date.now()): Flight[] {
+  return TEMPLATES.map((t) => {
     const departs = new Date(now + t.inHours * HOUR);
+    return {
+      number: `AUR ${t.number}`,
+      origin: { code: t.origin[0], city: t.origin[1] },
+      destination: { code: t.destination[0], city: t.destination[1] },
+      departsAt: departs.toISOString(),
+      arrivesAt: new Date(departs.getTime() + t.durationHours * HOUR).toISOString(),
+      status: t.status,
+      terminal: '1',
+      gate: t.gate,
+    };
+  });
+}
+
+/** Demo inventory: every traveller holds one booking on each scheduled flight. */
+export function seedBookings(owner: string, flights: Flight[]): Booking[] {
+  return TEMPLATES.map((t, index) => {
+    const flight = flights[index];
+    const departs = new Date(flight.departsAt);
     const hash = digest(owner, t.number);
     const reference = locator(hash);
     const passenger = { firstName: 'Amira', lastName: 'Haddad' };
@@ -84,16 +102,7 @@ export function seedBookings(owner: string, now = Date.now()): Booking[] {
       passenger,
       cabin: t.cabin,
       seat: t.seat,
-      flight: {
-        number: `AUR ${t.number}`,
-        origin: { code: t.origin[0], city: t.origin[1] },
-        destination: { code: t.destination[0], city: t.destination[1] },
-        departsAt: departs.toISOString(),
-        arrivesAt: new Date(departs.getTime() + t.durationHours * HOUR).toISOString(),
-        status: t.status,
-        terminal: '1',
-        gate: t.gate,
-      },
+      flight,
       preferences: { meal: 'standard', wheelchairAssistance: false },
       boardingPass: {
         barcode: buildBcbp({

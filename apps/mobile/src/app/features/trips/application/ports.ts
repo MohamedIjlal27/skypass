@@ -1,5 +1,5 @@
 import type { Signal } from '@angular/core';
-import type { Booking, Preferences, PreferencesPatch } from '@skypass/domain';
+import type { Booking, FlightEvent, Preferences, PreferencesPatch } from '@skypass/domain';
 
 /** A preference edit made on this device that the server has not acknowledged yet. */
 export interface PendingEdit {
@@ -52,4 +52,9 @@ export abstract class Connectivity {
 /** Makes the screen as bright as it goes while a boarding pass is shown; returns how to undo it. */
 export abstract class ScreenBoost {
   abstract boost(): Promise<() => Promise<void>>;
+}
+
+/** Live flight updates from the server. Ends (or throws) when the connection drops. */
+export abstract class FlightStream {
+  abstract open(signal: AbortSignal): AsyncIterable<FlightEvent>;
 }

@@ -13,7 +13,7 @@ import {
 import { BadgeComponent, FlightCardComponent } from '@skypass/design-system';
 import { TripsStore } from '../application/trips.store';
 import { presentStatus } from './flight-status.presenter';
-import { flightLabel, formatDeparture } from './trip.presenter';
+import { describeAlert, flightLabel, formatDeparture } from './trip.presenter';
 
 @Component({
   selector: 'sp-trips-page',
@@ -75,6 +75,16 @@ import { flightLabel, formatDeparture } from './trip.presenter';
             saved trips.
           </p>
         }
+        @for (alert of trips.alerts(); track alert.flightNumber) {
+          <p class="banner">
+            {{ describe(alert) }}
+          </p>
+        }
+        @if (trips.alerts().length > 0) {
+          <ion-button size="small" fill="clear" (click)="trips.dismissNotices()"
+            >Dismiss updates</ion-button
+          >
+        }
         @if (trips.pendingCount() > 0) {
           <p class="banner">
             {{ trips.pendingCount() }}
@@ -110,6 +120,7 @@ export class TripsPageComponent {
   protected readonly status = presentStatus;
   protected readonly departure = formatDeparture;
   protected readonly label = flightLabel;
+  protected readonly describe = describeAlert;
 
   protected async refresh(event: CustomEvent): Promise<void> {
     await this.trips.sync();

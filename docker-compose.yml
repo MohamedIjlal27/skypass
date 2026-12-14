@@ -11,3 +11,9 @@ services:
       - '8080:8080'
     volumes:
       - ./infra/keycloak/skypass-realm.json:/opt/keycloak/data/import/skypass-realm.json:ro
+
+  # Pub/sub fan-out and the BullMQ queue. Bound to localhost; no auth because it is dev-only.
+  redis:
+    image: redis:7-alpine
+    ports:
+      - '127.0.0.1:6379:6379'
