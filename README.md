@@ -14,7 +14,9 @@ checklist with evidence, and a delivery pipeline.
 
 | Sign in                           | Trips                           | Boarding pass                           | Arabic (RTL)                           |
 | --------------------------------- | ------------------------------- | --------------------------------------- | -------------------------------------- |
-| ![](docs/screenshots/sign-in.png) | ![](docs/screenshots/trips.png) | ![](docs/screenshots/boarding-pass.png) | ![](docs/screenshots/trips-arabic.png) |
+| ![](docs/screenshots/01-sign-in.png) | ![](docs/screenshots/03-trips.png) | ![](docs/screenshots/08-boarding-pass.png) | ![](docs/screenshots/16-trips-arabic.png) |
+
+All 18 walkthrough screens, in order, are in [`docs/screenshots`](docs/screenshots) ([contact sheet](docs/screenshots/_contact-sheet.png)).
 
 ## What it does
 
