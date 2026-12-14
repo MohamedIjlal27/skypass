@@ -99,7 +99,7 @@ const CABIN_KEYS: Record<Booking['cabin'], MessageKey> = {
           [label]="label(b)"
         >
           <sp-badge [tone]="status(b.flight.status).tone">{{
-            status(b.flight.status).label
+            i18n.t(status(b.flight.status).label)
           }}</sp-badge>
         </sp-flight-card>
 

@@ -22,3 +22,6 @@ storybook-static/
 .build/
 Package.resolved
 local.properties
+
+test-results/
+playwright-report/

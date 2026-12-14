@@ -1,0 +1,29 @@
+{
+  "collectedAt": "2026-12-14T03:32:07.511Z",
+  "measured": {
+    "initialBundleGzipKb": 213.580078125,
+    "totalJsGzipKb": 264.5771484375,
+    "apiHealthP50Ms": 0.27149999999994634,
+    "apiHealthP95Ms": 0.617917000000034
+  },
+  "rows": [
+    {
+      "key": "initialBundleGzipKb",
+      "value": 213.6,
+      "budget": 300,
+      "ok": true
+    },
+    {
+      "key": "totalJsGzipKb",
+      "value": 264.6,
+      "budget": 900,
+      "ok": true
+    },
+    {
+      "key": "apiHealthP95Ms",
+      "value": 0.6,
+      "budget": 50,
+      "ok": true
+    }
+  ]
+}
