@@ -25,6 +25,8 @@ export interface Flight {
   status: FlightStatus;
   terminal?: string;
   gate?: string;
+  /** The timetable departure; `departsAt` moves when the flight is delayed, this never does. */
+  scheduledDepartsAt?: string;
   /** Increases with every live update; lets duplicates and late arrivals be ignored. */
   revision?: number;
 }

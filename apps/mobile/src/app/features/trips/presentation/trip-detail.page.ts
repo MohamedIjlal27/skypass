@@ -15,7 +15,7 @@ import {
   IonToolbar,
 } from '@ionic/angular/standalone';
 import { BadgeComponent, FlightCardComponent } from '@skypass/design-system';
-import { MEAL_PREFERENCES, type MealPreference } from '@skypass/domain';
+import { isDisrupted, MEAL_PREFERENCES, type MealPreference } from '@skypass/domain';
 import { TripsStore } from '../application/trips.store';
 import { presentStatus } from './flight-status.presenter';
 import {
@@ -114,6 +114,11 @@ import {
         <ion-button expand="block" [routerLink]="['/trips', b.id, 'boarding-pass']"
           >Boarding pass</ion-button
         >
+        @if (disrupted()) {
+          <ion-button expand="block" color="warning" [routerLink]="['/trips', b.id, 'help']"
+            >Get help with this flight</ion-button
+          >
+        }
 
         <h2>Preferences</h2>
         <ion-list lines="full">
@@ -154,6 +159,10 @@ export class TripDetailPageComponent {
       .filter((notice) => notice.bookingId === this.id())
       .map(describeNotice),
   );
+  protected readonly disrupted = computed(() => {
+    const booking = this.booking();
+    return booking ? isDisrupted(booking.flight.status) : false;
+  });
   protected readonly meals = MEAL_PREFERENCES;
   protected readonly mealLabels = MEAL_LABELS;
   protected readonly status = presentStatus;

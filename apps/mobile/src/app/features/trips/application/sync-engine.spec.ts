@@ -14,6 +14,9 @@ class FakeServer extends TripsGateway {
   calls: { version: number; patch: PreferencesPatch }[] = [];
   reject = false;
 
+  recovery = jest.fn();
+  rebook = jest.fn();
+
   async fetchAll() {
     if (this.down) throw new Unreachable();
     return [this.current];

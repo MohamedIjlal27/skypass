@@ -1,12 +1,8 @@
 import { createHash } from 'node:crypto';
-import { buildBcbp, type Booking, type Flight } from '@skypass/domain';
+import type { Booking, Flight } from '@skypass/domain';
+import { issueBoardingPass } from './boarding-pass';
 
 const HOUR = 3_600_000;
-const COMPARTMENT: Record<Booking['cabin'], 'Y' | 'W' | 'C'> = {
-  economy: 'Y',
-  premium: 'W',
-  business: 'C',
-};
 const LOCATOR_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 /** Stable per traveller and flight, so a restarted demo server hands back the same ids and locators. */
@@ -34,6 +30,9 @@ interface Template {
   seat: string;
   cabin: Booking['cabin'];
   gate?: string;
+  delayMinutes?: number;
+  /** Flights on sale that nobody holds yet; they are what rebooking moves travellers onto. */
+  unbooked?: boolean;
 }
 
 const TEMPLATES: Template[] = [
@@ -44,6 +43,7 @@ const TEMPLATES: Template[] = [
     origin: ['SHJ', 'Sharjah'],
     destination: ['MCT', 'Muscat'],
     status: 'delayed',
+    delayMinutes: 45,
     seat: '12A',
     cabin: 'economy',
     gate: 'B7',
@@ -68,16 +68,41 @@ const TEMPLATES: Template[] = [
     seat: '23F',
     cabin: 'premium',
   },
+  {
+    inHours: 5,
+    durationHours: 1.5,
+    number: 206,
+    origin: ['SHJ', 'Sharjah'],
+    destination: ['MCT', 'Muscat'],
+    status: 'scheduled',
+    seat: '14C',
+    cabin: 'economy',
+    gate: 'B3',
+    unbooked: true,
+  },
+  {
+    inHours: 26,
+    durationHours: 1.5,
+    number: 208,
+    origin: ['SHJ', 'Sharjah'],
+    destination: ['MCT', 'Muscat'],
+    status: 'scheduled',
+    seat: '14C',
+    cabin: 'economy',
+    unbooked: true,
+  },
 ];
 
 /** The airline's schedule, dated relative to `now`. Shared by every traveller, so live updates reach all of them. */
 export function seedFlights(now = Date.now()): Flight[] {
   return TEMPLATES.map((t) => {
-    const departs = new Date(now + t.inHours * HOUR);
+    const scheduled = new Date(now + t.inHours * HOUR);
+    const departs = new Date(scheduled.getTime() + (t.delayMinutes ?? 0) * 60_000);
     return {
       number: `AUR ${t.number}`,
       origin: { code: t.origin[0], city: t.origin[1] },
       destination: { code: t.destination[0], city: t.destination[1] },
+      scheduledDepartsAt: scheduled.toISOString(),
       departsAt: departs.toISOString(),
       arrivesAt: new Date(departs.getTime() + t.durationHours * HOUR).toISOString(),
       status: t.status,
@@ -87,11 +112,11 @@ export function seedFlights(now = Date.now()): Flight[] {
   });
 }
 
-/** Demo inventory: every traveller holds one booking on each scheduled flight. */
+/** Demo inventory: every traveller holds one booking on each flight that is not left open for sale. */
 export function seedBookings(owner: string, flights: Flight[]): Booking[] {
-  return TEMPLATES.map((t, index) => {
-    const flight = flights[index];
-    const departs = new Date(flight.departsAt);
+  return TEMPLATES.flatMap((t, templateIndex) =>
+    t.unbooked ? [] : [{ t, flight: flights[templateIndex] }],
+  ).map(({ t, flight }, index) => {
     const hash = digest(owner, t.number);
     const reference = locator(hash);
     const passenger = { firstName: 'Amira', lastName: 'Haddad' };
@@ -104,22 +129,14 @@ export function seedBookings(owner: string, flights: Flight[]): Booking[] {
       seat: t.seat,
       flight,
       preferences: { meal: 'standard', wheelchairAssistance: false },
-      boardingPass: {
-        barcode: buildBcbp({
-          passenger,
-          reference,
-          origin: t.origin[0],
-          destination: t.destination[0],
-          carrier: 'AUR',
-          flightNumber: t.number,
-          departsOn: departs,
-          compartment: COMPARTMENT[t.cabin],
-          seat: t.seat,
-          sequence: 7 + index,
-        }),
-        sequence: String(7 + index).padStart(4, '0'),
-        boardingAt: new Date(departs.getTime() - 0.75 * HOUR).toISOString(),
-      },
+      boardingPass: issueBoardingPass({
+        passenger,
+        reference,
+        flight,
+        cabin: t.cabin,
+        seat: t.seat,
+        sequence: 7 + index,
+      }),
     };
   });
 }

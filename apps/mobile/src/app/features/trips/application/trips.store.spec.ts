@@ -23,6 +23,9 @@ class FlakyServer extends TripsGateway {
   down = false;
   current = booking;
   patches: PreferencesPatch[] = [];
+  recovery = jest.fn();
+  rebook = jest.fn();
+
   async fetchAll() {
     if (this.down) throw new Unreachable();
     return [this.current];

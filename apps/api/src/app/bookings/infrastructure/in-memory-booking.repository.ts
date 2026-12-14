@@ -6,7 +6,7 @@ import { seedBookings, seedFlights } from './seed';
 /** Stand-in for the Postgres repository: same contract, state lives for the life of the process. */
 @Injectable()
 export class InMemoryBookingRepository extends BookingRepository {
-  private readonly flights = new Map(seedFlights().map((flight) => [flight.number, flight]));
+  private readonly schedule = new Map(seedFlights().map((flight) => [flight.number, flight]));
   private readonly byOwner = new Map<string, Map<string, Booking>>();
 
   async listFor(owner: string): Promise<Booking[]> {
@@ -25,23 +25,27 @@ export class InMemoryBookingRepository extends BookingRepository {
     return true;
   }
 
+  async flights(): Promise<Flight[]> {
+    return [...this.schedule.values()];
+  }
+
   async findFlight(number: string): Promise<Flight | undefined> {
-    return this.flights.get(number);
+    return this.schedule.get(number);
   }
 
   async saveFlight(flight: Flight): Promise<void> {
-    this.flights.set(flight.number, flight);
+    this.schedule.set(flight.number, flight);
   }
 
   private withLiveFlight(booking: Booking): Booking {
-    return { ...booking, flight: this.flights.get(booking.flight.number) ?? booking.flight };
+    return { ...booking, flight: this.schedule.get(booking.flight.number) ?? booking.flight };
   }
 
   private ownerBookings(owner: string): Map<string, Booking> {
     let bookings = this.byOwner.get(owner);
     if (!bookings) {
       bookings = new Map(
-        seedBookings(owner, [...this.flights.values()]).map((booking) => [booking.id, booking]),
+        seedBookings(owner, [...this.schedule.values()]).map((booking) => [booking.id, booking]),
       );
       this.byOwner.set(owner, bookings);
     }

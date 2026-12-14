@@ -5,7 +5,6 @@ import {
   Controller,
   Get,
   Headers,
-  HttpException,
   NotFoundException,
   Param,
   ParseUUIDPipe,
@@ -13,22 +12,13 @@ import {
   Req,
 } from '@nestjs/common';
 import { definedOnly } from '@skypass/domain';
+import { parseVersion } from '../../http/if-match';
 import { RequireScopes } from '../../auth/auth.decorators';
 import type { AuthenticatedRequest } from '../../auth/jwt-auth.guard';
 import { BookingService } from '../application/booking.service';
 import { BookingNotFoundError, VersionConflictError } from '../application/errors';
 import { type BookingDto, toBookingDto } from './booking.mapper';
 import { PreferencesPatchBody } from './bookings.dto';
-
-const PRECONDITION_REQUIRED = 428;
-
-function parseVersion(header: string | undefined): number {
-  if (header === undefined)
-    throw new HttpException('If-Match header required', PRECONDITION_REQUIRED);
-  const match = /^"?(\d+)"?$/.exec(header.trim());
-  if (!match) throw new BadRequestException('If-Match must be a booking version');
-  return Number(match[1]);
-}
 
 @Controller('bookings')
 export class BookingsController {

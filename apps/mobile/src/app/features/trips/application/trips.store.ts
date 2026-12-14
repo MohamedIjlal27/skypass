@@ -9,9 +9,16 @@ import {
 import { backoffDelay } from '@skypass/shared-utils';
 import { AuthStore } from '../../auth/application/auth.store';
 import { runLiveStatus } from './live-status';
-import { Connectivity, FlightStream, type PendingEdit, TripStore } from './ports';
+import {
+  Connectivity,
+  FlightStream,
+  type PendingEdit,
+  type RecoveryAdvice,
+  TripsGateway,
+  TripStore,
+  Unreachable,
+} from './ports';
 import { SyncEngine, type SyncNotice } from './sync-engine';
-import { TripsGateway } from './ports';
 
 const BACKOFF = { baseMs: 2_000, capMs: 5 * 60_000 };
 
@@ -19,7 +26,8 @@ const BACKOFF = { baseMs: 2_000, capMs: 5 * 60_000 };
 @Injectable({ providedIn: 'root' })
 export class TripsStore {
   private readonly store = inject(TripStore);
-  private readonly engine = new SyncEngine(this.store, inject(TripsGateway));
+  private readonly gateway = inject(TripsGateway);
+  private readonly engine = new SyncEngine(this.store, this.gateway);
   private readonly auth = inject(AuthStore);
   private readonly connectivity = inject(Connectivity);
   private readonly stream = inject(FlightStream);
@@ -88,6 +96,30 @@ export class TripsStore {
     await this.store.enqueue({ bookingId, patch, base: current.preferences });
     await this.reloadQueue();
     void this.sync();
+  }
+
+  /** Needs the server: options depend on live schedules, so there is nothing sensible to show offline. */
+  advice(bookingId: string): Promise<RecoveryAdvice> {
+    return this.gateway.recovery(bookingId);
+  }
+
+  async rebook(
+    bookingId: string,
+    flightNumber: string,
+  ): Promise<'done' | 'changed' | 'refused' | 'unreachable'> {
+    const booking =
+      (await this.store.booking(bookingId)) ?? this.server().find((b) => b.id === bookingId);
+    if (!booking) return 'refused';
+    try {
+      const result = await this.gateway.rebook(bookingId, booking.version, flightNumber);
+      if (result.kind === 'rejected') return 'refused';
+      await this.store.put(result.kind === 'ok' ? result.booking : result.current);
+      await this.refreshLocal();
+      return result.kind === 'ok' ? 'done' : 'changed';
+    } catch (error) {
+      if (error instanceof Unreachable) return 'unreachable';
+      throw error;
+    }
   }
 
   dismissNotices(): void {
