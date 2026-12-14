@@ -2,7 +2,7 @@
 
 Companion app for Aurora Air, a fictional airline. Built as an enterprise-style reference for hybrid + native mobile architecture, security and DevSecOps.
 
-> Status: **Phase 1 of 7** (workspace, design system, CI). The full README (problem statement, screenshots, demo script) lands in phase 7.
+> Status: **Phase 2 of 7** (workspace, design system, CI, sign-in and biometric plugin). The full README (problem statement, screenshots, demo script) lands in phase 7.
 
 ## Architecture
 
@@ -36,9 +36,17 @@ Node 20.11+.
 
 ```bash
 npm install
+docker compose up -d keycloak   # realm `skypass`, demo user amira / skypass-dev
+AUTH_ISSUER=http://localhost:8080/realms/skypass CORS_ORIGINS=http://localhost:4200 npm run api
 npm start          # mobile app on http://localhost:4200
-npm run api        # API on http://localhost:3000/api/health
 npm run storybook  # design system on http://localhost:4400
+```
+
+Native builds (Capacitor 6). Run `SKYPASS_DEV=1 npx cap sync` in `apps/mobile` for a debug build that may talk to plain-HTTP localhost; on an Android emulator also run `adb reverse tcp:8080 tcp:8080 tcp:3000`.
+
+```bash
+npx nx run secure-auth:test-android   # JUnit (needs JDK 17 and the Android SDK)
+npx nx run secure-auth:test-ios       # XCTest for the Swift core
 ```
 
 ## Check

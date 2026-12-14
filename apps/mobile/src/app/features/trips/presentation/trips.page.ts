@@ -1,5 +1,13 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular/standalone';
+import { RouterLink } from '@angular/router';
+import {
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular/standalone';
 import { BadgeComponent, FlightCardComponent } from '@skypass/design-system';
 import type { FlightStatus } from '@skypass/domain';
 import { presentStatus } from './flight-status.presenter';
@@ -16,11 +24,24 @@ const NEXT_FLIGHT = {
 @Component({
   selector: 'sp-trips-page',
   standalone: true,
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent, FlightCardComponent, BadgeComponent],
+  imports: [
+    IonHeader,
+    IonToolbar,
+    IonButtons,
+    IonButton,
+    IonTitle,
+    IonContent,
+    RouterLink,
+    FlightCardComponent,
+    BadgeComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ion-header>
-      <ion-toolbar><ion-title>My trips</ion-title></ion-toolbar>
+      <ion-toolbar>
+        <ion-title>My trips</ion-title>
+        <ion-buttons slot="end"><ion-button routerLink="/account">Account</ion-button></ion-buttons>
+      </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
       <sp-flight-card

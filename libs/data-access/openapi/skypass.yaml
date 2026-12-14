@@ -18,8 +18,43 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Health'
+  /me:
+    get:
+      operationId: getMe
+      summary: The authenticated traveller
+      tags: [Identity]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Identity taken from the validated access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '401':
+          description: Missing, expired or otherwise invalid access token
+        '403':
+          description: Token is valid but lacks the required scope
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   schemas:
+    Me:
+      type: object
+      required: [subject, scopes]
+      properties:
+        subject:
+          type: string
+        username:
+          type: string
+        scopes:
+          type: array
+          items:
+            type: string
     Health:
       type: object
       required: [status]

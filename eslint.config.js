@@ -59,7 +59,16 @@ module.exports = [
   ...nx.configs['flat/base'],
   ...scopeToTypeScript(nx.configs['flat/typescript']),
   ...scopeToTypeScript(nx.configs['flat/javascript']),
-  { ignores: ['**/dist', '**/coverage', '**/storybook-static', '**/generated'] },
+  {
+    ignores: [
+      '**/dist',
+      '**/coverage',
+      '**/storybook-static',
+      '**/generated',
+      '**/android/**',
+      '**/ios/**',
+    ],
+  },
   {
     files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
     rules: {
@@ -71,7 +80,13 @@ module.exports = [
           depConstraints: [
             {
               sourceTag: 'type:app',
-              onlyDependOnLibsWithTags: ['type:ui', 'type:domain', 'type:data-access', 'type:util'],
+              onlyDependOnLibsWithTags: [
+                'type:ui',
+                'type:native',
+                'type:domain',
+                'type:data-access',
+                'type:util',
+              ],
             },
             { sourceTag: 'type:ui', onlyDependOnLibsWithTags: ['type:ui', 'type:util'] },
             {
@@ -79,6 +94,7 @@ module.exports = [
               onlyDependOnLibsWithTags: ['type:domain', 'type:util'],
             },
             { sourceTag: 'type:domain', onlyDependOnLibsWithTags: ['type:domain', 'type:util'] },
+            { sourceTag: 'type:native', onlyDependOnLibsWithTags: ['type:util'] },
             { sourceTag: 'type:util', onlyDependOnLibsWithTags: ['type:util'] },
             { sourceTag: 'scope:api', onlyDependOnLibsWithTags: ['scope:shared'] },
             {

@@ -1,0 +1,29 @@
+{
+  "name": "secure-auth",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/secure-auth/src",
+  "projectType": "library",
+  "tags": ["scope:mobile", "type:native"],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "libs/secure-auth/jest.config.ts"
+      }
+    },
+    "test-ios": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bash libs/secure-auth/ios/test-core.sh"
+      }
+    },
+    "test-android": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/mobile/android",
+        "command": "./gradlew :skypass-secure-auth:testDebugUnitTest"
+      }
+    }
+  }
+}
