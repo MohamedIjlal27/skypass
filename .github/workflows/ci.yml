@@ -223,6 +223,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx nx run-many -t test --coverage --coverageReporters=lcov
-      - uses: SonarSource/sonarqube-scan-action@v5
+      - uses: SonarSource/sonarqube-scan-action@v8
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
