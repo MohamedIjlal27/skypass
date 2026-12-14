@@ -11,9 +11,12 @@ import {
   IonToolbar,
 } from '@ionic/angular/standalone';
 import { BadgeComponent, FlightCardComponent } from '@skypass/design-system';
+import type { Booking, FlightEvent } from '@skypass/domain';
 import { TripsStore } from '../application/trips.store';
 import { presentStatus } from './flight-status.presenter';
-import { describeAlert, flightLabel, formatDeparture } from './trip.presenter';
+import { Analytics } from '../../../core/analytics/analytics.service';
+import { I18n } from '../../../core/i18n/i18n.service';
+import { describeAlert, flightLabel } from './trip.presenter';
 
 @Component({
   selector: 'sp-trips-page',
@@ -59,8 +62,10 @@ import { describeAlert, flightLabel, formatDeparture } from './trip.presenter';
   template: `
     <ion-header>
       <ion-toolbar>
-        <ion-title>My trips</ion-title>
-        <ion-buttons slot="end"><ion-button routerLink="/account">Account</ion-button></ion-buttons>
+        <ion-title>{{ i18n.t('trips.title') }}</ion-title>
+        <ion-buttons slot="end"
+          ><ion-button routerLink="/account">{{ i18n.t('trips.account') }}</ion-button></ion-buttons
+        >
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
@@ -71,8 +76,7 @@ import { describeAlert, flightLabel, formatDeparture } from './trip.presenter';
       <div role="status">
         @if (trips.stale()) {
           <p class="banner">
-            {{ trips.offline() ? 'You are offline.' : 'Could not reach the server.' }} Showing your
-            saved trips.
+            {{ i18n.t(trips.offline() ? 'trips.offline' : 'trips.unreachable') }}
           </p>
         }
         @for (alert of trips.alerts(); track alert.flightNumber) {
@@ -85,12 +89,20 @@ import { describeAlert, flightLabel, formatDeparture } from './trip.presenter';
             >Dismiss updates</ion-button
           >
         }
+        @if (analytics.consent() === 'unset') {
+          <section class="banner" aria-labelledby="consent-title">
+            <h2 id="consent-title">{{ i18n.t('consent.title') }}</h2>
+            <p>{{ i18n.t('consent.body') }}</p>
+            <ion-button size="small" (click)="analytics.setConsent(true)">{{
+              i18n.t('consent.accept')
+            }}</ion-button>
+            <ion-button size="small" fill="outline" (click)="analytics.setConsent(false)">{{
+              i18n.t('consent.decline')
+            }}</ion-button>
+          </section>
+        }
         @if (trips.pendingCount() > 0) {
-          <p class="banner">
-            {{ trips.pendingCount() }}
-            {{ trips.pendingCount() === 1 ? 'change is' : 'changes are' }}
-            waiting to sync.
-          </p>
+          <p class="banner">{{ i18n.plural('trips.pending', trips.pendingCount()) }}</p>
         }
       </div>
 
@@ -100,16 +112,16 @@ import { describeAlert, flightLabel, formatDeparture } from './trip.presenter';
             [flightNumber]="booking.flight.number"
             [origin]="booking.flight.origin"
             [destination]="booking.flight.destination"
-            [departure]="departure(booking.flight.departsAt)"
+            [departure]="i18n.formatDateTime(booking.flight.departsAt)"
           >
             <sp-badge [tone]="status(booking.flight.status).tone">{{
-              status(booking.flight.status).label
+              i18n.t(status(booking.flight.status).label)
             }}</sp-badge>
           </sp-flight-card>
         </a>
       } @empty {
         <p class="empty">
-          {{ trips.isLoaded() ? 'No trips yet. Pull down to refresh.' : 'Loading your trips…' }}
+          {{ i18n.t(trips.isLoaded() ? 'trips.empty' : 'trips.loading') }}
         </p>
       }
     </ion-content>
@@ -118,9 +130,10 @@ import { describeAlert, flightLabel, formatDeparture } from './trip.presenter';
 export class TripsPageComponent {
   protected readonly trips = inject(TripsStore);
   protected readonly status = presentStatus;
-  protected readonly departure = formatDeparture;
-  protected readonly label = flightLabel;
-  protected readonly describe = describeAlert;
+  protected readonly i18n = inject(I18n);
+  protected readonly analytics = inject(Analytics);
+  protected readonly label = (booking: Booking) => flightLabel(this.i18n, booking);
+  protected readonly describe = (event: FlightEvent) => describeAlert(this.i18n, event);
 
   protected async refresh(event: CustomEvent): Promise<void> {
     await this.trips.sync();

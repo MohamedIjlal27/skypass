@@ -64,6 +64,14 @@ describe('RecoveryController over HTTP', () => {
     expect(res.body.explanation.text).toContain('move to AUR 206');
   });
 
+  it('explains in Arabic when asked, and rejects unknown languages', async () => {
+    await cancel();
+    const res = await http.get(`/bookings/${bookingId}/recovery?lang=ar`).expect(200);
+    expect(res.body.explanation.text).toContain('ملغاة');
+    expect(res.body.explanation.text).toContain('AUR 206');
+    await http.get(`/bookings/${bookingId}/recovery?lang=fr`).expect(400);
+  });
+
   it('rebooks onto an offered flight, issuing a new boarding pass', async () => {
     await cancel();
     const before = (await repository.findFor('alice', bookingId))!;

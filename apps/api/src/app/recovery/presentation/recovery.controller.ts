@@ -7,8 +7,10 @@ import {
   HttpCode,
   NotFoundException,
   Param,
+  ParseEnumPipe,
   ParseUUIDPipe,
   Post,
+  Query,
   Req,
   UnprocessableEntityException,
 } from '@nestjs/common';
@@ -18,6 +20,7 @@ import type { AuthenticatedRequest } from '../../auth/jwt-auth.guard';
 import { BookingNotFoundError, VersionConflictError } from '../../bookings/application/errors';
 import { toBookingDto } from '../../bookings/presentation/booking.mapper';
 import { parseVersion } from '../../http/if-match';
+import { LANGUAGES, type Language } from '../application/advisor';
 import { OptionNotOfferedError, RecoveryService } from '../application/recovery.service';
 
 export class RebookBody {
@@ -32,8 +35,12 @@ export class RecoveryController {
 
   @Get('recovery')
   @RequireScopes('trips:read')
-  async plan(@Req() { principal }: AuthenticatedRequest, @Param('id', ParseUUIDPipe) id: string) {
-    return this.mapErrors(() => this.recovery.plan(principal.subject, id));
+  async plan(
+    @Req() { principal }: AuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('lang', new ParseEnumPipe(LANGUAGES, { optional: true })) language?: Language,
+  ) {
+    return this.mapErrors(() => this.recovery.plan(principal.subject, id, language));
   }
 
   @Post('rebook')

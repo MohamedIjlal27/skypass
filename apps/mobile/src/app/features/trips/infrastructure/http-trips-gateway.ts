@@ -19,9 +19,11 @@ export class HttpTripsGateway extends TripsGateway {
     return data;
   }
 
-  async recovery(id: string): Promise<RecoveryAdvice> {
+  async recovery(id: string, language: 'en' | 'ar'): Promise<RecoveryAdvice> {
     const { data, response } = await this.call(() =>
-      this.client.GET('/bookings/{bookingId}/recovery', { params: { path: { bookingId: id } } }),
+      this.client.GET('/bookings/{bookingId}/recovery', {
+        params: { path: { bookingId: id }, query: { lang: language } },
+      }),
     );
     if (!data) throw new Unreachable(`GET recovery answered ${response.status}`);
     return data as RecoveryAdvice;

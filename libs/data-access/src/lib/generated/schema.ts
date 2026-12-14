@@ -166,6 +166,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/analytics/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Consented, anonymous usage events (no authentication; strictly validated and rate limited) */
+        post: operations["ingestAnalytics"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -476,7 +493,10 @@ export interface operations {
     };
     getRecoveryPlan: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Language of the explanation text */
+                lang?: "en" | "ar";
+            };
             header?: never;
             path: {
                 bookingId: components["parameters"]["BookingId"];
@@ -642,6 +662,55 @@ export interface operations {
             };
             /** @description Unknown flight */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ingestAnalytics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    events: {
+                        /** @enum {string} */
+                        name: "app_opened" | "sign_in_succeeded" | "trip_opened" | "boarding_pass_opened" | "offline_edit_queued" | "recovery_requested" | "rebook_completed" | "language_changed";
+                        /** Format: uuid */
+                        installId: string;
+                        /** Format: date-time */
+                        at: string;
+                        /** @enum {string} */
+                        language: "en" | "ar";
+                        /** @enum {string} */
+                        platform: "ios" | "android" | "web";
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Event not on the allow-list or malformed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limited */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -1,10 +1,11 @@
 import { FLIGHT_STATUSES } from '@skypass/domain';
+import { en } from '../../../core/i18n/messages.en';
 import { presentStatus } from './flight-status.presenter';
 
 describe('presentStatus', () => {
   it('has a view for every domain status', () => {
     for (const status of FLIGHT_STATUSES) {
-      expect(presentStatus(status).label).not.toBe('');
+      expect(en[presentStatus(status).label]).toBeTruthy();
     }
   });
 

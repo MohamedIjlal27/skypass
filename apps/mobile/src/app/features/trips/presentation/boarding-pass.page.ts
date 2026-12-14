@@ -17,7 +17,8 @@ import {
 } from '@ionic/angular/standalone';
 import { ScreenBoost } from '../application/ports';
 import { TripsStore } from '../application/trips.store';
-import { formatDeparture, formatTime } from './trip.presenter';
+import { Analytics } from '../../../core/analytics/analytics.service';
+import { I18n } from '../../../core/i18n/i18n.service';
 import { QrCodeComponent } from './qr-code.component';
 
 /** Deliberately light-on-dark-agnostic: scanners need black on white, whatever the app theme. */
@@ -49,6 +50,10 @@ import { QrCodeComponent } from './qr-code.component';
       font-size: var(--sp-font-size-xl);
       font-weight: 700;
     }
+    :host-context([dir='rtl']) .arrow {
+      display: inline-block;
+      transform: scaleX(-1);
+    }
     .name {
       margin: 0.25rem 0 1rem;
       text-transform: uppercase;
@@ -73,52 +78,52 @@ import { QrCodeComponent } from './qr-code.component';
     <ion-header>
       <ion-toolbar>
         <ion-buttons slot="start"
-          ><ion-back-button [defaultHref]="'/trips/' + id()" text="Trip"
+          ><ion-back-button [defaultHref]="'/trips/' + id()" [text]="i18n.t('nav.trip')"
         /></ion-buttons>
-        <ion-title>Boarding pass</ion-title>
+        <ion-title>{{ i18n.t('pass.title') }}</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
       @if (booking(); as b) {
-        <section class="pass" [attr.aria-label]="'Boarding pass for ' + b.flight.number">
+        <section
+          class="pass"
+          [attr.aria-label]="i18n.t('pass.region', { flight: b.flight.number })"
+        >
           <div class="route" aria-hidden="true">
             <span>{{ b.flight.origin.code }}</span><span>→</span
             ><span>{{ b.flight.destination.code }}</span>
           </div>
           <p class="name">{{ b.passenger.firstName }} {{ b.passenger.lastName }}</p>
-          <sp-qr-code
-            [value]="b.boardingPass.barcode"
-            label="Boarding pass barcode, scan at the gate"
-          />
+          <sp-qr-code [value]="b.boardingPass.barcode" [label]="i18n.t('pass.barcode')" />
           <dl>
             <div>
-              <dt>Flight</dt>
+              <dt>{{ i18n.t('pass.flight') }}</dt>
               <dd>{{ b.flight.number }}</dd>
             </div>
             <div>
-              <dt>Seat</dt>
+              <dt>{{ i18n.t('pass.seat') }}</dt>
               <dd>{{ b.seat }}</dd>
             </div>
             <div>
-              <dt>Gate</dt>
-              <dd>{{ b.flight.gate ?? 'TBA' }}</dd>
+              <dt>{{ i18n.t('pass.gate') }}</dt>
+              <dd>{{ b.flight.gate ?? i18n.t('pass.gateTba') }}</dd>
             </div>
             <div>
-              <dt>Boards</dt>
-              <dd>{{ time(b.boardingPass.boardingAt) }}</dd>
+              <dt>{{ i18n.t('pass.boards') }}</dt>
+              <dd>{{ i18n.formatTime(b.boardingPass.boardingAt) }}</dd>
             </div>
             <div>
-              <dt>Departs</dt>
-              <dd>{{ departure(b.flight.departsAt) }}</dd>
+              <dt>{{ i18n.t('pass.departs') }}</dt>
+              <dd>{{ i18n.formatDateTime(b.flight.departsAt) }}</dd>
             </div>
             <div>
-              <dt>Booking</dt>
+              <dt>{{ i18n.t('pass.booking') }}</dt>
               <dd>{{ b.reference }}</dd>
             </div>
           </dl>
         </section>
       } @else {
-        <p>This boarding pass is not available.</p>
+        <p>{{ i18n.t('pass.unavailable') }}</p>
       }
     </ion-content>
   `,
@@ -130,8 +135,12 @@ export class BoardingPassPageComponent implements OnInit {
 
   readonly id = input.required<string>();
   protected readonly booking = computed(() => this.trips.find(this.id()));
-  protected readonly time = formatTime;
-  protected readonly departure = formatDeparture;
+  protected readonly i18n = inject(I18n);
+  private readonly analytics = inject(Analytics);
+
+  constructor() {
+    this.analytics.track('boarding_pass_opened');
+  }
 
   ngOnInit(): void {
     const restore = this.screen.boost();

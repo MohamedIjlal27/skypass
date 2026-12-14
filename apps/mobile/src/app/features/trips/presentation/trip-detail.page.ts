@@ -15,16 +15,25 @@ import {
   IonToolbar,
 } from '@ionic/angular/standalone';
 import { BadgeComponent, FlightCardComponent } from '@skypass/design-system';
-import { isDisrupted, MEAL_PREFERENCES, type MealPreference } from '@skypass/domain';
+import { type Booking, isDisrupted, MEAL_PREFERENCES, type MealPreference } from '@skypass/domain';
+import type { MessageKey } from '../../../core/i18n/messages.en';
 import { TripsStore } from '../application/trips.store';
 import { presentStatus } from './flight-status.presenter';
-import {
-  describeNotice,
-  flightLabel,
-  formatDeparture,
-  formatTime,
-  MEAL_LABELS,
-} from './trip.presenter';
+import { Analytics } from '../../../core/analytics/analytics.service';
+import { I18n } from '../../../core/i18n/i18n.service';
+import { describeNotice, flightLabel } from './trip.presenter';
+
+const MEAL_KEYS: Record<MealPreference, MessageKey> = {
+  standard: 'meal.standard',
+  vegetarian: 'meal.vegetarian',
+  vegan: 'meal.vegan',
+  halal: 'meal.halal',
+};
+const CABIN_KEYS: Record<Booking['cabin'], MessageKey> = {
+  economy: 'cabin.economy',
+  premium: 'cabin.premium',
+  business: 'cabin.business',
+};
 
 @Component({
   selector: 'sp-trip-detail-page',
@@ -75,9 +84,9 @@ import {
     <ion-header>
       <ion-toolbar>
         <ion-buttons slot="start"
-          ><ion-back-button defaultHref="/trips" text="Trips"
+          ><ion-back-button defaultHref="/trips" [text]="i18n.t('nav.trips')"
         /></ion-buttons>
-        <ion-title>{{ booking()?.flight?.number ?? 'Trip' }}</ion-title>
+        <ion-title>{{ booking()?.flight?.number ?? i18n.t('nav.trip') }}</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
@@ -86,7 +95,7 @@ import {
           [flightNumber]="b.flight.number"
           [origin]="b.flight.origin"
           [destination]="b.flight.destination"
-          [departure]="departure(b.flight.departsAt)"
+          [departure]="i18n.formatDateTime(b.flight.departsAt)"
           [label]="label(b)"
         >
           <sp-badge [tone]="status(b.flight.status).tone">{{
@@ -101,36 +110,36 @@ import {
         </div>
 
         <dl>
-          <dt>Booking</dt>
+          <dt>{{ i18n.t('detail.booking') }}</dt>
           <dd>{{ b.reference }}</dd>
-          <dt>Seat</dt>
-          <dd>{{ b.seat }} · {{ b.cabin }}</dd>
-          <dt>Boarding</dt>
-          <dd>{{ time(b.boardingPass.boardingAt) }}</dd>
-          <dt>Terminal / gate</dt>
-          <dd>{{ b.flight.terminal ?? '—' }} / {{ b.flight.gate ?? 'To be announced' }}</dd>
+          <dt>{{ i18n.t('detail.seat') }}</dt>
+          <dd>{{ b.seat }} · {{ i18n.t(cabinKeys[b.cabin]) }}</dd>
+          <dt>{{ i18n.t('detail.boarding') }}</dt>
+          <dd>{{ i18n.formatTime(b.boardingPass.boardingAt) }}</dd>
+          <dt>{{ i18n.t('detail.terminalGate') }}</dt>
+          <dd>{{ b.flight.terminal ?? '—' }} / {{ b.flight.gate ?? i18n.t('detail.tba') }}</dd>
         </dl>
 
-        <ion-button expand="block" [routerLink]="['/trips', b.id, 'boarding-pass']"
-          >Boarding pass</ion-button
-        >
+        <ion-button expand="block" [routerLink]="['/trips', b.id, 'boarding-pass']">{{
+          i18n.t('detail.boardingPass')
+        }}</ion-button>
         @if (disrupted()) {
-          <ion-button expand="block" color="warning" [routerLink]="['/trips', b.id, 'help']"
-            >Get help with this flight</ion-button
-          >
+          <ion-button expand="block" color="warning" [routerLink]="['/trips', b.id, 'help']">{{
+            i18n.t('detail.help')
+          }}</ion-button>
         }
 
-        <h2>Preferences</h2>
+        <h2>{{ i18n.t('detail.preferences') }}</h2>
         <ion-list lines="full">
           <ion-item>
             <ion-select
-              label="Meal"
+              [label]="i18n.t('detail.meal')"
               interface="action-sheet"
               [value]="b.preferences.meal"
               (ionChange)="setMeal($event.detail.value)"
             >
               @for (meal of meals; track meal) {
-                <ion-select-option [value]="meal">{{ mealLabels[meal] }}</ion-select-option>
+                <ion-select-option [value]="meal">{{ i18n.t(mealKeys[meal]) }}</ion-select-option>
               }
             </ion-select>
           </ion-item>
@@ -138,18 +147,24 @@ import {
             <ion-toggle
               [checked]="b.preferences.wheelchairAssistance"
               (ionChange)="setAssistance($event.detail.checked)"
-              >Wheelchair assistance</ion-toggle
+              >{{ i18n.t('detail.wheelchair') }}</ion-toggle
             >
           </ion-item>
         </ion-list>
       } @else {
-        <p>This trip is not available.</p>
+        <p>{{ i18n.t('detail.unavailable') }}</p>
       }
     </ion-content>
   `,
 })
 export class TripDetailPageComponent {
   private readonly trips = inject(TripsStore);
+  protected readonly i18n = inject(I18n);
+  private readonly analytics = inject(Analytics);
+
+  constructor() {
+    this.analytics.track('trip_opened');
+  }
   readonly id = input.required<string>();
 
   protected readonly booking = computed(() => this.trips.find(this.id()));
@@ -157,18 +172,17 @@ export class TripDetailPageComponent {
     this.trips
       .notices()
       .filter((notice) => notice.bookingId === this.id())
-      .map(describeNotice),
+      .map((notice) => describeNotice(this.i18n, notice)),
   );
   protected readonly disrupted = computed(() => {
     const booking = this.booking();
     return booking ? isDisrupted(booking.flight.status) : false;
   });
   protected readonly meals = MEAL_PREFERENCES;
-  protected readonly mealLabels = MEAL_LABELS;
+  protected readonly mealKeys = MEAL_KEYS;
+  protected readonly cabinKeys = CABIN_KEYS;
   protected readonly status = presentStatus;
-  protected readonly departure = formatDeparture;
-  protected readonly time = formatTime;
-  protected readonly label = flightLabel;
+  protected readonly label = (booking: Booking) => flightLabel(this.i18n, booking);
 
   protected setMeal(meal: MealPreference): void {
     // ionChange also fires when the value is set from the model; only act on a real difference.
