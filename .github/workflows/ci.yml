@@ -65,6 +65,9 @@ jobs:
           cache: npm
       - run: npm ci
       - uses: gradle/actions/setup-gradle@v4
+      # Generates the git-ignored capacitor-cordova-android-plugins project Gradle expects.
+      - run: npx cap update android
+        working-directory: apps/mobile
       - run: ./gradlew :skypass-secure-auth:testDebugUnitTest
         working-directory: apps/mobile/android
 
@@ -89,6 +92,8 @@ jobs:
   sca:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -98,9 +103,12 @@ jobs:
       - run: npm ci
       # Runtime dependencies only: dev-tool advisories do not ship in the app.
       - run: npm audit --omit=dev --audit-level=high
+      # Needs an NVD API key (free); without one the NVD feed is rate-limited to the point of timing out.
       - uses: dependency-check/Dependency-Check_Action@main
+        if: ${{ env.NVD_API_KEY != '' }}
         env:
           JAVA_HOME: /opt/jdk
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         with:
           project: skypass
           path: .
@@ -110,7 +118,7 @@ jobs:
             --nvdApiKey ${{ secrets.NVD_API_KEY }}
             --disableAssembly
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ always() && env.NVD_API_KEY != '' }}
         with:
           name: dependency-check-report
           path: reports
@@ -138,6 +146,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: dist
+          path: dist
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
