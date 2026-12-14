@@ -2,7 +2,7 @@
 
 Companion app for Aurora Air, a fictional airline. Built as an enterprise-style reference for hybrid + native mobile architecture, security and DevSecOps.
 
-> Status: **Phase 2 of 7** (workspace, design system, CI, sign-in and biometric plugin). The full README (problem statement, screenshots, demo script) lands in phase 7.
+> Status: **Phase 3 of 7** (workspace, design system, CI, sign-in and biometric plugin, offline trips and boarding pass). The full README (problem statement, screenshots, demo script) lands in phase 7.
 
 ## Architecture
 
@@ -32,7 +32,7 @@ Decisions are recorded in [`docs/adr`](docs/adr).
 
 ## Run
 
-Node 20.11+.
+Node 22+ (the SQL store tests use `node:sqlite`).
 
 ```bash
 npm install

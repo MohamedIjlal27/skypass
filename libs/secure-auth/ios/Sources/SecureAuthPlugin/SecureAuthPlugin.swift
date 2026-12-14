@@ -15,9 +15,11 @@ public class SecureAuthPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "hasSecret", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "deleteSecret", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "checkIntegrity", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getDatabaseKey", returnType: CAPPluginReturnPromise),
     ]
 
     private let vault = SecretVault()
+    private let databaseKey = DatabaseKeyStore()
     // Keychain calls can block on the biometric sheet, so they never run on the main thread.
     private let queue = DispatchQueue(label: "dev.skypass.secure-auth", qos: .userInitiated)
 
@@ -71,6 +73,12 @@ public class SecureAuthPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func checkIntegrity(_ call: CAPPluginCall) {
         let result = IntegrityChecker.live()
         call.resolve(["checked": true, "compromised": result.compromised, "signals": result.signals])
+    }
+
+    @objc func getDatabaseKey(_ call: CAPPluginCall) {
+        queue.async {
+            self.respond(call) { ["key": try self.databaseKey.getOrCreate()] }
+        }
     }
 
     private func respond(_ call: CAPPluginCall, _ work: () throws -> [String: Any]) {

@@ -14,9 +14,18 @@ import java.io.File
 @CapacitorPlugin(name = "SecureAuth")
 class SecureAuthPlugin : Plugin() {
     private lateinit var vault: BiometricVault
+    private lateinit var databaseKey: DatabaseKeyStore
 
     override fun load() {
         vault = BiometricVault(context)
+        val prefs = context.getSharedPreferences("skypass_db_key", android.content.Context.MODE_PRIVATE)
+        databaseKey = DatabaseKeyStore(
+            KeystoreKeyWrapper(),
+            object : Storage {
+                override fun get(name: String) = prefs.getString(name, null)
+                override fun put(name: String, value: String) = prefs.edit().putString(name, value).apply()
+            },
+        )
     }
 
     @PluginMethod
@@ -62,6 +71,15 @@ class SecureAuthPlugin : Plugin() {
     fun deleteSecret(call: PluginCall) {
         vault.delete()
         call.resolve()
+    }
+
+    @PluginMethod
+    fun getDatabaseKey(call: PluginCall) {
+        try {
+            call.resolve(JSObject().put("key", databaseKey.getOrCreate()))
+        } catch (e: Exception) {
+            call.reject("Could not open the database key", "FAILED")
+        }
     }
 
     @PluginMethod

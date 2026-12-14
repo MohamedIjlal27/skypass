@@ -18,6 +18,6 @@ export class FlightCardComponent {
   readonly destination = input.required<Airport>();
   /** Already formatted for the active locale; formatting is a presentation concern. */
   readonly departure = input.required<string>();
-  /** Translated summary for screen readers, e.g. "Flight AA 204, Sharjah to Muscat". */
+  /** Translated summary for screen readers, e.g. "Flight AUR 204, Sharjah to Muscat". */
   readonly label = input<string>();
 }

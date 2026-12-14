@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 env:
-  NODE_VERSION: 20
+  NODE_VERSION: 22
 
 jobs:
   # Stages 1-3: lint -> unit tests -> build, scoped to what the change affects.

@@ -38,10 +38,117 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The traveller's bookings, soonest departure first */
+        get: operations["listBookings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bookings/{bookingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One booking */
+        get: operations["getBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bookings/{bookingId}/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change meal or assistance preferences
+         * @description Optimistic concurrency: send the booking version you edited as If-Match. A stale version answers 409 with the booking as it is now, so the client can merge and retry.
+         */
+        patch: operations["updatePreferences"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Airport: {
+            code: string;
+            city: string;
+        };
+        Flight: {
+            number: string;
+            origin: components["schemas"]["Airport"];
+            destination: components["schemas"]["Airport"];
+            /** Format: date-time */
+            departsAt: string;
+            /** Format: date-time */
+            arrivesAt: string;
+            /** @enum {string} */
+            status: "scheduled" | "boarding" | "departed" | "arrived" | "delayed" | "cancelled";
+            terminal?: string;
+            gate?: string;
+        };
+        Preferences: {
+            /** @enum {string} */
+            meal: "standard" | "vegetarian" | "vegan" | "halal";
+            wheelchairAssistance: boolean;
+        };
+        PreferencesPatch: {
+            /** @enum {string} */
+            meal?: "standard" | "vegetarian" | "vegan" | "halal";
+            wheelchairAssistance?: boolean;
+        };
+        BoardingPass: {
+            /** @description IATA BCBP string rendered as the QR code */
+            barcode: string;
+            sequence: string;
+            /** Format: date-time */
+            boardingAt: string;
+        };
+        Booking: {
+            /** Format: uuid */
+            id: string;
+            reference: string;
+            version: number;
+            passenger: {
+                firstName: string;
+                lastName: string;
+            };
+            flight: components["schemas"]["Flight"];
+            /** @enum {string} */
+            cabin: "economy" | "premium" | "business";
+            seat: string;
+            preferences: components["schemas"]["Preferences"];
+            boardingPass: components["schemas"]["BoardingPass"];
+        };
+        VersionConflict: {
+            current: components["schemas"]["Booking"];
+        };
         Me: {
             subject: string;
             username?: string;
@@ -53,7 +160,9 @@ export interface components {
         };
     };
     responses: never;
-    parameters: never;
+    parameters: {
+        BookingId: string;
+    };
     requestBodies: never;
     headers: never;
     pathItems: never;
@@ -107,6 +216,141 @@ export interface operations {
             };
             /** @description Token is valid but lacks the required scope */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listBookings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Bookings with their flight and boarding pass */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"][];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Token lacks the trips:read scope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: components["parameters"]["BookingId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The booking */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such booking for this traveller */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updatePreferences: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": number;
+            };
+            path: {
+                bookingId: components["parameters"]["BookingId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreferencesPatch"];
+            };
+        };
+        responses: {
+            /** @description Updated booking with its new version */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Booking"];
+                };
+            };
+            /** @description Invalid preferences */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such booking for this traveller */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Booking changed since the version in If-Match */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionConflict"];
+                };
+            };
+            /** @description If-Match header missing */
+            428: {
                 headers: {
                     [name: string]: unknown;
                 };

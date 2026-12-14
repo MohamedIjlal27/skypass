@@ -5,19 +5,41 @@ PODS:
     - Capacitor
   - CapacitorBrowser (6.0.6):
     - Capacitor
+  - CapacitorCommunityScreenBrightness (6.0.0):
+    - Capacitor
+  - CapacitorCommunitySqlite (6.0.2):
+    - Capacitor
+    - SQLCipher
+    - ZIPFoundation
   - CapacitorCordova (6.2.4)
+  - CapacitorNetwork (6.0.4):
+    - Capacitor
   - CapacitorStatusBar (6.0.3):
     - Capacitor
   - SkypassSecureAuth (0.1.0):
     - Capacitor
+  - SQLCipher (4.10.0):
+    - SQLCipher/standard (= 4.10.0)
+  - SQLCipher/common (4.10.0)
+  - SQLCipher/standard (4.10.0):
+    - SQLCipher/common
+  - ZIPFoundation (0.9.20)
 
 DEPENDENCIES:
   - "Capacitor (from `../../../../node_modules/@capacitor/ios`)"
   - "CapacitorApp (from `../../../../node_modules/@capacitor/app`)"
   - "CapacitorBrowser (from `../../../../node_modules/@capacitor/browser`)"
+  - "CapacitorCommunityScreenBrightness (from `../../../../node_modules/@capacitor-community/screen-brightness`)"
+  - "CapacitorCommunitySqlite (from `../../../../node_modules/@capacitor-community/sqlite`)"
   - "CapacitorCordova (from `../../../../node_modules/@capacitor/ios`)"
+  - "CapacitorNetwork (from `../../../../node_modules/@capacitor/network`)"
   - "CapacitorStatusBar (from `../../../../node_modules/@capacitor/status-bar`)"
   - SkypassSecureAuth (from `../../../../libs/secure-auth`)
+
+SPEC REPOS:
+  trunk:
+    - SQLCipher
+    - ZIPFoundation
 
 EXTERNAL SOURCES:
   Capacitor:
@@ -26,8 +48,14 @@ EXTERNAL SOURCES:
     :path: "../../../../node_modules/@capacitor/app"
   CapacitorBrowser:
     :path: "../../../../node_modules/@capacitor/browser"
+  CapacitorCommunityScreenBrightness:
+    :path: "../../../../node_modules/@capacitor-community/screen-brightness"
+  CapacitorCommunitySqlite:
+    :path: "../../../../node_modules/@capacitor-community/sqlite"
   CapacitorCordova:
     :path: "../../../../node_modules/@capacitor/ios"
+  CapacitorNetwork:
+    :path: "../../../../node_modules/@capacitor/network"
   CapacitorStatusBar:
     :path: "../../../../node_modules/@capacitor/status-bar"
   SkypassSecureAuth:
@@ -37,10 +65,15 @@ SPEC CHECKSUMS:
   Capacitor: af4262de4106215f1d4c27c544be1ebf2a5c7a33
   CapacitorApp: a19ccb4f5f32d2534be5c6f524d5a9b614a1e8a7
   CapacitorBrowser: 825163a1d6adce944ac7b9e3cab101146b5a9df8
+  CapacitorCommunityScreenBrightness: 95d4c839fc8e925dcf75ffee66f62a00f560f146
+  CapacitorCommunitySqlite: 0299d20f4b00c2e6aa485a1d8932656753937b9b
   CapacitorCordova: 48049ee2e9e4c5ddc0f68d59ea1b47f9aeff9c0e
+  CapacitorNetwork: 093efa3664b692a971bdd01be70523291cd6a87f
   CapacitorStatusBar: 149cde8f1328ec3aa6cbdd872a55137ae3f98b16
   SkypassSecureAuth: 41cc3de58625c9b627a734138bb8f85f037e9460
+  SQLCipher: eb79c64049cb002b4e9fcb30edb7979bf4706dfc
+  ZIPFoundation: dfd3d681c4053ff7e2f7350bc4e53b5dba3f5351
 
-PODFILE CHECKSUM: c1b48ecf1dfbed7ea47c48cc3cd072164f899f4c
+PODFILE CHECKSUM: a9dcab34ec1da5ab12262bfa1d82406f4b3d9be1
 
 COCOAPODS: 1.17.0
