@@ -1,0 +1,32 @@
+name: AI review (advisory)
+
+# pull_request, never pull_request_target: forks get no secrets, so untrusted code can never reach the API key.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Opt-in: without the secret the job is skipped. Forks never have it.
+    if: ${{ vars.AI_REVIEW_ENABLED == 'true' && github.event.pull_request.head.repo.full_name == github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Collect the diff
+        run: git diff origin/${{ github.base_ref }}...HEAD -- . ':!package-lock.json' ':!libs/data-access/src/lib/generated' > pr.diff
+      - name: Review
+        run: node tools/ai-review/review.mjs
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}

@@ -271,7 +271,17 @@ paths:
                     properties:
                       name:
                         type: string
-                        enum: [app_opened, sign_in_succeeded, trip_opened, boarding_pass_opened, offline_edit_queued, recovery_requested, rebook_completed, language_changed]
+                        enum:
+                          [
+                            app_opened,
+                            sign_in_succeeded,
+                            trip_opened,
+                            boarding_pass_opened,
+                            offline_edit_queued,
+                            recovery_requested,
+                            rebook_completed,
+                            language_changed,
+                          ]
                       installId: { type: string, format: uuid }
                       at: { type: string, format: date-time }
                       language: { type: string, enum: [en, ar] }
